@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Find jobs - Job Keeper</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg:#080a0f; --surface:#11151e; --ink:#edf0f7; --muted:#a0a9ba; --line:#252c39; --navy:#07090e; --blue:#a1b5ee; --lavender:#20283a; --action:#465f9d; color-scheme:dark; }
+    :root[data-theme="light"] { --bg:#f4f5f7; --surface:#fff; --ink:#1e1f24; --muted:#777b86; --line:#e8e9ed; --navy:#202b4e; --blue:#5167a8; --lavender:#eef1fa; --action:#202b4e; color-scheme:light; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:"DM Sans",sans-serif; color:var(--ink); background:var(--bg); }
+    button,input,select { font:inherit; }
+    button,a { cursor:pointer; }
+    .shell { display:grid; grid-template-columns:220px minmax(0,1fr); min-height:100vh; }
+    aside { background:var(--navy); color:#fff; padding:28px 18px 20px; }
+    .brand { display:flex; align-items:center; gap:11px; padding:0 10px 28px; color:#fff; text-decoration:none; font-family:"Manrope"; font-weight:800; font-size:17px; }
+    .brand-mark { width:34px; height:34px; border:1px solid rgba(255,255,255,.28); border-radius:9px; display:grid; place-items:center; }
+    nav { display:grid; gap:5px; }
+    .nav-item { color:#bbc1d3; text-decoration:none; border-radius:9px; padding:11px 12px; display:flex; align-items:center; gap:12px; }
+    .nav-item.active { background:rgba(255,255,255,.11); color:#fff; }
+    .nav-item svg { width:18px; height:18px; }
+    main { min-width:0; width:min(1200px,100%); margin:0 auto; padding:36px 40px 56px; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:30px; }
+    h1 { font-family:"Manrope"; font-size:29px; letter-spacing:-1px; margin:0; }
+    .back { color:var(--muted); text-decoration:none; font-size:13px; }
+    .hero { border-radius:16px; padding:32px; color:#fff; background:linear-gradient(120deg,#0d111a,#1a2340); margin-bottom:22px; }
+    .eyebrow { text-transform:uppercase; font-weight:700; letter-spacing:1px; font-size:11px; color:#c8d1e8; }
+    .hero h2 { font-family:"Manrope"; font-size:30px; letter-spacing:-1px; margin:8px 0; }
+    .hero p { color:#d5dced; margin:0; font-size:14px; }
+    .search-card { background:var(--surface); border:1px solid var(--line); border-radius:13px; padding:22px; }
+    .search-grid { display:grid; grid-template-columns:minmax(220px,1fr) minmax(160px,.7fr) 190px auto; align-items:end; gap:12px; }
+    label { display:grid; gap:7px; color:var(--muted); font-size:12px; font-weight:700; }
+    input,select { width:100%; height:43px; border:1px solid var(--line); border-radius:8px; padding:0 11px; background:var(--surface); color:var(--ink); outline:none; }
+    input:focus,select:focus { border-color:#8795be; box-shadow:0 0 0 3px var(--lavender); }
+    .search-button { height:43px; border:0; border-radius:8px; padding:0 17px; color:#fff; background:var(--action); font-weight:700; }
+    .search-help { margin:14px 0 0; color:var(--muted); font-size:12px; }
+    .advanced-filters { border-top:1px solid var(--line); margin-top:17px; padding-top:14px; }
+    .advanced-filters summary { color:var(--blue); cursor:pointer; font-size:13px; font-weight:700; }
+    .filter-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-top:14px; }
+    .filter-grid label { font-size:11px; }
+    .results-head { display:flex; justify-content:space-between; align-items:baseline; margin:30px 0 12px; }
+    .results-head h2 { font-family:"Manrope"; font-size:18px; margin:0; }
+    .results-head span { color:var(--muted); font-size:12px; }
+    .spell-suggestion { margin:-2px 0 12px; color:var(--muted); font-size:13px; }
+    .spell-fix { border:0; padding:0; background:transparent; color:var(--blue); font:inherit; font-weight:700; text-decoration:underline; }
+    .jobs-list { display:grid; gap:12px; }
+    .job-card { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:19px 20px; }
+    .job-top { display:flex; justify-content:space-between; align-items:flex-start; gap:14px; }
+    .job-card h3 { font-family:"Manrope"; font-size:17px; line-height:1.35; margin:0; }
+    .job-company { color:var(--muted); margin:5px 0 0; font-size:13px; }
+    .job-meta { display:flex; flex-wrap:wrap; gap:7px; margin-top:13px; }
+    .job-tag { padding:5px 8px; border-radius:999px; background:var(--lavender); color:var(--blue); font-size:11px; font-weight:700; }
+    .job-excerpt { color:var(--muted); font-size:13px; line-height:1.6; margin:13px 0 0; }
+    .job-actions { display:flex; justify-content:flex-end; align-items:center; gap:12px; margin-top:14px; }
+    .job-actions a { color:var(--blue); font-size:12px; font-weight:700; text-decoration:none; }
+    .track-button { border:0; background:var(--action); color:#fff; border-radius:8px; padding:9px 12px; font-size:12px; font-weight:700; }
+    .track-button:disabled { background:#4a8060; cursor:default; }
+    .feed-status { border:1px solid var(--line); border-radius:10px; padding:17px; color:var(--muted); font-size:13px; background:var(--surface); }
+    .load-more { display:block; margin:16px auto 0; padding:10px 16px; border:1px solid var(--line); border-radius:8px; color:var(--ink); background:var(--surface); font-weight:700; }
+    .load-more[hidden] { display:none; }
+    .note { border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin-top:18px; color:var(--muted); font-size:12px; line-height:1.6; }
+    .note a { color:var(--blue); }
+    @media(max-width:900px) { .shell { grid-template-columns:76px minmax(0,1fr); } aside { padding:24px 12px; } .brand span,.nav-item span { display:none; } .brand { justify-content:center; padding-inline:0; } .nav-item { justify-content:center; } main { padding:26px 20px; } .search-grid,.filter-grid { grid-template-columns:1fr 1fr; } }
+    @media(max-width:620px) { .shell { display:block; } aside { position:fixed; z-index:5; bottom:0; width:100%; height:64px; padding:8px 12px; } nav { grid-template-columns:repeat(6,1fr); } .nav-item { padding:8px 4px; } main { padding:22px 14px 84px; } .hero { padding:23px; } .hero h2 { font-size:25px; } .search-grid,.filter-grid { grid-template-columns:1fr; } .search-card { padding:16px; } .job-card { padding:15px; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span><span>Job Keeper</span></a>
+      <nav>
+        <a class="nav-item" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Overview</span></a>
+        <a class="nav-item" href="/?view=applications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg><span>Applications</span></a>
+        <a class="nav-item" href="/?view=interviews"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 21s7-4 7-11V5l-7-2-7 2v5c0 7 7 11 7 11Z"/><path d="M9 12l2 2 4-4"/></svg><span>Interviews</span></a>
+        <a class="nav-item active" href="/jobs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5M8 10h6M11 7v6"/></svg><span>Find jobs</span></a>
+        <a class="nav-item" href="/resume"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg><span>Resume</span></a>
+        <a class="nav-item" href="/account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Account</span></a>
+      </nav>
+    </aside>
+    <main>
+      <header class="topbar"><h1>Find jobs</h1><a class="back" href="/">Back to tracker &#8594;</a></header>
+      <section class="hero">
+        <div class="eyebrow">Jobs</div>
+        <h2>Find your next opportunity.</h2>
+        <p>Search federal jobs, remote roles, and internships without leaving your tracker.</p>
+      </section>
+      <form class="search-card" id="jobSearchForm">
+        <div class="search-grid">
+          <label>Job title, company, or keywords<input id="keywords" placeholder="e.g. Software Engineer, Marketing Intern"></label>
+          <label>Location<input id="location" placeholder="City, state, or ZIP"></label>
+          <label>Opportunity type<select id="opportunityType"><option value="all">Jobs &amp; internships</option><option value="jobs">Jobs</option><option value="internships">Internships</option></select></label>
+          <button class="search-button" type="submit">Search jobs</button>
+        </div>
+        <details class="advanced-filters">
+          <summary>More filters</summary>
+          <div class="filter-grid">
+            <label>Employment type<select id="employmentType"><option value="all">Any type</option></select></label>
+            <label>Industry<select id="industryFilter"><option value="all">Any industry</option></select></label>
+            <label>Date posted<select id="postedWithin"><option value="all">Any time</option><option value="24h">Last 24 hours</option><option value="3d">Last 3 days</option><option value="7d">Last 7 days</option></select></label>
+            <label>Minimum annual salary (USD)<input id="minimumSalary" type="number" min="0" step="1000" placeholder="Any salary"></label>
+          </div>
+        </details>
+        <p class="search-help">Search remote U.S.-eligible listings and federal openings by keyword and location. Use More filters to narrow results.</p>
+      </form>
+      <div class="results-head"><h2 id="resultsTitle">Recent opportunities</h2><span id="resultsSubtitle">Loading listings…</span></div>
+      <p class="search-help" id="sourceNotice" role="status" hidden></p>
+      <div class="spell-suggestion" id="spellSuggestion" role="status" aria-live="polite" hidden></div>
+      <section class="jobs-list" id="jobResults" aria-live="polite">
+        <div class="feed-status">Loading current U.S. job listings…</div>
+      </section>
+      <button class="load-more" id="loadMore" type="button" hidden>Load more</button>
+      <p class="note">Remote listings are provided by <a href="https://jobicy.com/" target="_blank" rel="noopener noreferrer">Jobicy</a>; federal listings are provided by <a href="https://www.usajobs.gov/" target="_blank" rel="noopener noreferrer">USAJOBS</a>. Federal listings require a free API key from <a href="https://developer.usajobs.gov/apirequest/" target="_blank" rel="noopener noreferrer">USAJOBS Developer</a>. USAJOBS covers federal roles, not all private-sector or on-site jobs. Applying opens the original source listing.</p>
+    </main>
+  </div>
+  <script>
+    document.documentElement.dataset.theme = localStorage.getItem("jobKeeperTheme") || "dark";
+    const results = document.getElementById("jobResults");
+    const loadMoreButton = document.getElementById("loadMore");
+    let currentPage = 1;
+    let isLoading = false;
+    const trackedJobs = new Set();
+
+    function showFeedStatus(message) {
+      results.replaceChildren();
+      const status = document.createElement("div");
+      status.className = "feed-status";
+      status.textContent = message;
+      results.append(status);
+      loadMoreButton.hidden = true;
+    }
+
+    function renderSuggestion(suggestedQuery) {
+      const suggestion = document.getElementById("spellSuggestion");
+      suggestion.replaceChildren();
+      if (!suggestedQuery || suggestedQuery === document.getElementById("keywords").value.trim().toLowerCase()) {
+        suggestion.hidden = true;
+        return;
+      }
+      suggestion.hidden = false;
+      suggestion.append(document.createTextNode("Showing close matches. Try this corrected search: "));
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "spell-fix";
+      button.textContent = suggestedQuery;
+      button.addEventListener("click", () => {
+        document.getElementById("keywords").value = suggestedQuery;
+        searchJobs(1);
+      });
+      suggestion.append(button);
+    }
+
+    function addText(parent, tag, className, text) {
+      const element = document.createElement(tag);
+      if (className) element.className = className;
+      element.textContent = text;
+      parent.append(element);
+      return element;
+    }
+
+    function updateFilterOptions(selectId, values, label) {
+      const select = document.getElementById(selectId);
+      const selected = select.value;
+      const defaultOption = document.createElement("option");
+      defaultOption.value = "all";
+      defaultOption.textContent = label;
+      select.replaceChildren(defaultOption);
+      values.forEach(value => {
+        const option = document.createElement("option");
+        option.value = value.toLowerCase();
+        option.textContent = value;
+        select.append(option);
+      });
+      if ([...select.options].some(option => option.value === selected)) select.value = selected;
+    }
+
+    function createJobCard(job) {
+      const card = document.createElement("article");
+      card.className = "job-card";
+      const top = document.createElement("div");
+      top.className = "job-top";
+      const details = document.createElement("div");
+      addText(details, "h3", "", job.title);
+      addText(details, "p", "job-company", `${job.company} · ${job.workplace} · ${job.location}`);
+      top.append(details);
+      card.append(top);
+
+      const tags = document.createElement("div");
+      tags.className = "job-meta";
+      (job.types.length ? job.types : [job.workplace]).forEach(type => addText(tags, "span", "job-tag", type));
+      addText(tags, "span", "job-tag", `${job.source} listing`);
+      if (job.salary) addText(tags, "span", "job-tag", job.salary);
+      if (job.published) {
+        const publishedDate = new Date(job.published);
+        addText(tags, "span", "job-tag", Number.isNaN(publishedDate.getTime()) ? job.published : `Posted ${publishedDate.toLocaleDateString()}`);
+      }
+      card.append(tags);
+      if (job.excerpt) addText(card, "p", "job-excerpt", job.excerpt);
+
+      const actions = document.createElement("div");
+      actions.className = "job-actions";
+      const sourceLink = document.createElement("a");
+      sourceLink.href = job.url;
+      sourceLink.target = "_blank";
+      sourceLink.rel = "noopener noreferrer";
+      sourceLink.textContent = `View & apply on ${job.source} ↗`;
+      actions.append(sourceLink);
+      const trackButton = document.createElement("button");
+      trackButton.type = "button";
+      trackButton.className = "track-button";
+      trackButton.textContent = trackedJobs.has(job.id) ? "Added to tracker" : "Track this job";
+      trackButton.disabled = trackedJobs.has(job.id);
+      trackButton.addEventListener("click", async () => {
+        trackButton.disabled = true;
+        trackButton.textContent = "Adding…";
+        try {
+          const response = await fetch("/api/applications", {
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({
+              company:job.company,
+              role:job.title,
+              status:"Saved",
+              location:`${job.workplace} · ${job.location}`,
+              salary:job.salary,
+              color:"#5167a8"
+            })
+          });
+          if (!response.ok) {
+            const error = await response.json();
+            throw new Error(error.error || "Could not add this job to your tracker.");
+          }
+          trackedJobs.add(job.id);
+          trackButton.textContent = "Added to tracker";
+        } catch (error) {
+          trackButton.disabled = false;
+          trackButton.textContent = "Track this job";
+          alert(error.message || "Could not add this job to your tracker.");
+        }
+      });
+      actions.append(trackButton);
+      card.append(actions);
+      return card;
+    }
+
+    async function searchJobs(page) {
+      if (isLoading) return;
+      isLoading = true;
+      const button = document.querySelector(".search-button");
+      button.disabled = true;
+      button.textContent = "Searching…";
+      if (page === 1) {
+        document.getElementById("resultsTitle").textContent = "Search results";
+        document.getElementById("resultsSubtitle").textContent = "Searching current U.S. listings…";
+        showFeedStatus("Loading current listings…");
+      }
+      const params = new URLSearchParams({
+        q:document.getElementById("keywords").value.trim(),
+        location:document.getElementById("location").value.trim(),
+        type:document.getElementById("opportunityType").value,
+        employment_type:document.getElementById("employmentType").value,
+        industry:document.getElementById("industryFilter").value,
+        posted_within:document.getElementById("postedWithin").value,
+        minimum_salary:document.getElementById("minimumSalary").value || "0",
+        page:String(page)
+      });
+      try {
+        const response = await fetch(`/api/job-search?${params}`);
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Could not load job listings.");
+        updateFilterOptions("employmentType", data.employment_types, "Any type");
+        updateFilterOptions("industryFilter", data.industries, "Any industry");
+        const sourceNotice = document.getElementById("sourceNotice");
+        sourceNotice.hidden = !data.federal_notice;
+        sourceNotice.textContent = data.federal_notice || "";
+        renderSuggestion(data.suggested_query);
+        if (page === 1) results.replaceChildren();
+        if (!data.jobs.length && page === 1) {
+          showFeedStatus("No matching listings found. Try different keywords or choose another opportunity type.");
+        } else {
+          data.jobs.forEach(job => results.append(createJobCard(job)));
+        }
+        currentPage = data.page;
+        document.getElementById("resultsTitle").textContent = `${data.total} matching ${data.total === 1 ? "opportunity" : "opportunities"}`;
+        const updated = data.last_update ? ` · Feed updated ${new Date(data.last_update).toLocaleString()}` : "";
+        document.getElementById("resultsSubtitle").textContent = `Up to ${data.feed_size} listings · ${data.federal_count} federal${updated}`;
+        loadMoreButton.hidden = !data.has_more;
+      } catch (error) {
+        document.getElementById("spellSuggestion").hidden = true;
+        if (page === 1) {
+          showFeedStatus(error.message || "Job listings are temporarily unavailable. Please try again.");
+        } else {
+          const status = document.createElement("div");
+          status.className = "feed-status";
+          status.textContent = error.message || "Could not load more listings. Please try again.";
+          results.append(status);
+        }
+      } finally {
+        isLoading = false;
+        button.disabled = false;
+        button.textContent = "Search jobs";
+      }
+    }
+
+    document.getElementById("jobSearchForm").addEventListener("submit", event => {
+      event.preventDefault();
+      searchJobs(1);
+    });
+    loadMoreButton.addEventListener("click", () => searchJobs(currentPage + 1));
+    searchJobs(1);
+  </script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ "Create account" if mode == "signup" else "Log in" }} - Job Keeper</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --navy:#07090e; --bg:#080a0f; --surface:#11151e; --line:#2a3140; --muted:#a0a9ba; --ink:#edf0f7; --accent:#465f9d; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; display:grid; grid-template-columns:minmax(320px,44%) 1fr; font-family:"DM Sans",sans-serif; color:var(--ink); background:var(--bg); }
+    .brand-panel { background:var(--navy); color:#fff; padding:54px; display:flex; flex-direction:column; justify-content:space-between; }
+    .brand { display:flex; align-items:center; gap:12px; font-family:"Manrope"; font-weight:800; font-size:19px; }
+    .brand-mark { width:38px; height:38px; border:1px solid rgba(255,255,255,.25); border-radius:10px; display:grid; place-items:center; }
+    .pitch h1 { max-width:430px; font-family:"Manrope"; font-size:42px; line-height:1.12; letter-spacing:-2px; margin:0 0 18px; }
+    .pitch p { max-width:400px; color:#c1c7d6; line-height:1.7; margin:0; }
+    .auth-wrap { display:grid; place-items:center; padding:32px; background:#0d111a; }
+    .auth-card { width:min(420px,100%); }
+    .auth-card h2 { font-family:"Manrope"; font-size:28px; letter-spacing:-1px; margin:0 0 8px; }
+    .subtitle { color:var(--muted); margin:0 0 28px; }
+    form { display:grid; gap:16px; }
+    label { display:grid; gap:7px; color:var(--muted); font-size:13px; font-weight:600; }
+    input { width:100%; height:46px; border:1px solid var(--line); border-radius:9px; padding:0 12px; background:var(--surface); font:inherit; outline:none; color:var(--ink); }
+    input:focus { border-color:#8795be; box-shadow:0 0 0 3px #20283a; }
+    .submit { height:46px; border:0; border-radius:9px; background:var(--accent); color:#fff; font-weight:700; cursor:pointer; }
+    .error { background:#382527; color:#dfa0a0; border:1px solid #563439; border-radius:9px; padding:11px 12px; font-size:13px; }
+    .switch { text-align:center; color:var(--muted); font-size:13px; margin-top:4px; }
+    .switch a { color:#a1b5ee; font-weight:700; text-decoration:none; }
+    @media (max-width:760px) { body { display:block; } .brand-panel { min-height:230px; padding:28px; } .pitch h1 { font-size:32px; } .auth-wrap { min-height:calc(100vh - 230px); } }
+  </style>
+</head>
+<body>
+  <section class="brand-panel">
+    <div class="brand"><div class="brand-mark" aria-hidden="true"></div>Job Keeper</div>
+    <div class="pitch"><h1>Keep every opportunity organized.</h1><p>Track applications, prepare for interviews, and stay focused on the next step in your career.</p></div>
+  </section>
+  <main class="auth-wrap">
+    <div class="auth-card">
+      <h2>{{ "Create your account" if mode == "signup" else "Welcome back" }}</h2>
+      <p class="subtitle">{{ "Start tracking your applications today." if mode == "signup" else "Log in to continue to your tracker." }}</p>
+      {% if error %}<div class="error">{{ error }}</div>{% endif %}
+      <form method="post">
+        {% if mode == "signup" %}<label>Full name<input name="name" autocomplete="name" required placeholder="Jordan Davis"></label>{% endif %}
+        <label>Email address<input name="email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
+        <label>Password<input name="password" type="password" autocomplete="{{ 'new-password' if mode == 'signup' else 'current-password' }}" required minlength="{{ 8 if mode == 'signup' else 1 }}" placeholder="{{ 'At least 8 characters' if mode == 'signup' else 'Your password' }}"></label>
+        <button class="submit" type="submit">{{ "Create account" if mode == "signup" else "Log in" }}</button>
+      </form>
+      <p class="switch">{% if mode == "signup" %}Already have an account? <a href="/login">Log in</a>{% else %}New to Job Keeper? <a href="/signup">Create account</a>{% endif %}</p>
+    </div>
+  </main>
+</body>
+</html>

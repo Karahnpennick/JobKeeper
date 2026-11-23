@@ -1,0 +1,12 @@
+# Local secrets and user data
+/instance/secret_key
+.env
+/job_tracker.db*
+/static/avatars/
+
+# Local tooling
+/.vscode/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
