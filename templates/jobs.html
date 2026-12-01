@@ -1,30 +1,10 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Find jobs - Job Keeper</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&family=Orbitron:wght@500;700;800&family=Chakra+Petch:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-  <style>
-    :root { --bg:#080a0f; --surface:#11151e; --ink:#edf0f7; --muted:#a0a9ba; --line:#252c39; --navy:#07090e; --blue:#a1b5ee; --lavender:#20283a; --action:#465f9d; color-scheme:dark; }
-    :root[data-theme="light"] { --bg:#f4f5f7; --surface:#fff; --ink:#1e1f24; --muted:#777b86; --line:#e8e9ed; --navy:#202b4e; --blue:#5167a8; --lavender:#eef1fa; --action:#202b4e; color-scheme:light; }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:"DM Sans",sans-serif; color:var(--ink); background:var(--bg); }
-    button,input,select { font:inherit; }
-    button,a { cursor:pointer; }
-    .shell { display:grid; grid-template-columns:220px minmax(0,1fr); min-height:100vh; }
-    aside { background:var(--navy); color:#fff; padding:28px 18px 20px; }
-    .brand { display:flex; align-items:center; gap:11px; padding:0 10px 28px; color:#fff; text-decoration:none; font-family:"Manrope"; font-weight:800; font-size:17px; }
-    .brand-mark { width:34px; height:34px; border:1px solid rgba(255,255,255,.28); border-radius:9px; display:grid; place-items:center; }
-    nav { display:grid; gap:5px; }
-    .nav-item { color:#bbc1d3; text-decoration:none; border-radius:9px; padding:11px 12px; display:flex; align-items:center; gap:12px; }
-    .nav-item.active { background:rgba(255,255,255,.11); color:#fff; }
-    .nav-item svg { width:18px; height:18px; }
-    main { min-width:0; width:min(1200px,100%); margin:0 auto; padding:36px 40px 56px; }
+{% extends "base.html" %}
+{% block title %}Find jobs{% endblock %}
+
+{% block styles %}
+<style>
+    main { width:min(1200px,100%); }
     .topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:30px; }
-    h1 { font-family:"Manrope"; font-size:29px; letter-spacing:-1px; margin:0; }
     .back { color:var(--muted); text-decoration:none; font-size:13px; }
     .hero { border-radius:16px; padding:32px; color:#fff; background:linear-gradient(120deg,#0d111a,#1a2340); margin-bottom:22px; }
     .eyebrow { text-transform:uppercase; font-weight:700; letter-spacing:1px; font-size:11px; color:#c8d1e8; }
@@ -63,62 +43,48 @@
     .load-more[hidden] { display:none; }
     .note { border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin-top:18px; color:var(--muted); font-size:12px; line-height:1.6; }
     .note a { color:var(--blue); }
-    @media(max-width:900px) { .shell { grid-template-columns:76px minmax(0,1fr); } aside { padding:24px 12px; } .brand span,.nav-item span { display:none; } .brand { justify-content:center; padding-inline:0; } .nav-item { justify-content:center; } main { padding:26px 20px; } .search-grid,.filter-grid { grid-template-columns:1fr 1fr; } }
-    @media(max-width:620px) { .shell { display:block; } aside { position:fixed; z-index:5; bottom:0; width:100%; height:64px; padding:8px 12px; } nav { grid-template-columns:repeat(6,1fr); } .nav-item { padding:8px 4px; } main { padding:22px 14px 84px; } .hero { padding:23px; } .hero h2 { font-size:25px; } .search-grid,.filter-grid { grid-template-columns:1fr; } .search-card { padding:16px; } .job-card { padding:15px; } }
-  </style>
-  <!-- Robotic theme: loaded after the page styles above so it can override them -->
-  <link rel="stylesheet" href="{{ url_for('static', filename='robot.css') }}">
-</head>
-<body>
-  <div class="shell">
-    <aside>
-      <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span><span>Job Keeper</span></a>
-      <nav>
-        <a class="nav-item" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Overview</span></a>
-        <a class="nav-item" href="/?view=applications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg><span>Applications</span></a>
-        <a class="nav-item" href="/?view=interviews"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 21s7-4 7-11V5l-7-2-7 2v5c0 7 7 11 7 11Z"/><path d="M9 12l2 2 4-4"/></svg><span>Interviews</span></a>
-        <a class="nav-item active" href="/jobs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5M8 10h6M11 7v6"/></svg><span>Find jobs</span></a>
-        <a class="nav-item" href="/resume"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg><span>Resume</span></a>
-        <a class="nav-item" href="/account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Account</span></a>
-      </nav>
-    </aside>
-    <main>
-      <header class="topbar"><h1>Find jobs</h1><a class="back" href="/">Back to tracker &#8594;</a></header>
-      <section class="hero">
-        <div class="eyebrow">Jobs</div>
-        <h2>Find your next opportunity.</h2>
-        <p>Search federal jobs, remote roles, and internships without leaving your tracker.</p>
-      </section>
-      <form class="search-card" id="jobSearchForm">
-        <div class="search-grid">
-          <label>Job title, company, or keywords<input id="keywords" placeholder="e.g. Software Engineer, Marketing Intern"></label>
-          <label>Location<input id="location" placeholder="City, state, or ZIP"></label>
-          <label>Opportunity type<select id="opportunityType"><option value="all">Jobs &amp; internships</option><option value="jobs">Jobs</option><option value="internships">Internships</option></select></label>
-          <button class="search-button" type="submit">Search jobs</button>
-        </div>
-        <details class="advanced-filters">
-          <summary>More filters</summary>
-          <div class="filter-grid">
-            <label>Employment type<select id="employmentType"><option value="all">Any type</option></select></label>
-            <label>Industry<select id="industryFilter"><option value="all">Any industry</option></select></label>
-            <label>Date posted<select id="postedWithin"><option value="all">Any time</option><option value="24h">Last 24 hours</option><option value="3d">Last 3 days</option><option value="7d">Last 7 days</option></select></label>
-            <label>Minimum annual salary (USD)<input id="minimumSalary" type="number" min="0" step="1000" placeholder="Any salary"></label>
-          </div>
-        </details>
-        <p class="search-help">Search remote U.S.-eligible listings and federal openings by keyword and location. Use More filters to narrow results.</p>
-      </form>
-      <div class="results-head"><h2 id="resultsTitle">Recent opportunities</h2><span id="resultsSubtitle">Loading listings…</span></div>
-      <p class="search-help" id="sourceNotice" role="status" hidden></p>
-      <div class="spell-suggestion" id="spellSuggestion" role="status" aria-live="polite" hidden></div>
-      <section class="jobs-list" id="jobResults" aria-live="polite">
-        <div class="feed-status">Loading current U.S. job listings…</div>
-      </section>
-      <button class="load-more" id="loadMore" type="button" hidden>Load more</button>
-      <p class="note">Remote listings are provided by <a href="https://jobicy.com/" target="_blank" rel="noopener noreferrer">Jobicy</a>; federal listings are provided by <a href="https://www.usajobs.gov/" target="_blank" rel="noopener noreferrer">USAJOBS</a>. Federal listings require a free API key from <a href="https://developer.usajobs.gov/apirequest/" target="_blank" rel="noopener noreferrer">USAJOBS Developer</a>. USAJOBS covers federal roles, not all private-sector or on-site jobs. Applying opens the original source listing.</p>
-    </main>
-  </div>
-  <script>
-    document.documentElement.dataset.theme = localStorage.getItem("jobKeeperTheme") || "dark";
+    @media(max-width:900px) { .search-grid,.filter-grid { grid-template-columns:1fr 1fr; } }
+    @media(max-width:620px) { .hero { padding:23px; } .hero h2 { font-size:25px; } .search-grid,.filter-grid { grid-template-columns:1fr; } .search-card { padding:16px; } .job-card { padding:15px; } }
+</style>
+{% endblock %}
+
+{% block content %}
+  <header class="topbar"><h1>Find jobs</h1><a class="back" href="/">Back to tracker &#8594;</a></header>
+  <section class="hero">
+    <div class="eyebrow">Jobs</div>
+    <h2>Find your next opportunity.</h2>
+    <p>Search federal jobs, remote roles, and internships without leaving your tracker.</p>
+  </section>
+  <form class="search-card" id="jobSearchForm">
+    <div class="search-grid">
+      <label>Job title, company, or keywords<input id="keywords" placeholder="e.g. Software Engineer, Marketing Intern"></label>
+      <label>Location<input id="location" placeholder="City, state, or ZIP"></label>
+      <label>Opportunity type<select id="opportunityType"><option value="all">Jobs &amp; internships</option><option value="jobs">Jobs</option><option value="internships">Internships</option></select></label>
+      <button class="search-button" type="submit">Search jobs</button>
+    </div>
+    <details class="advanced-filters">
+      <summary>More filters</summary>
+      <div class="filter-grid">
+        <label>Employment type<select id="employmentType"><option value="all">Any type</option></select></label>
+        <label>Industry<select id="industryFilter"><option value="all">Any industry</option></select></label>
+        <label>Date posted<select id="postedWithin"><option value="all">Any time</option><option value="24h">Last 24 hours</option><option value="3d">Last 3 days</option><option value="7d">Last 7 days</option></select></label>
+        <label>Minimum annual salary (USD)<input id="minimumSalary" type="number" min="0" step="1000" placeholder="Any salary"></label>
+      </div>
+    </details>
+    <p class="search-help">Search remote U.S.-eligible listings and federal openings by keyword and location. Use More filters to narrow results.</p>
+  </form>
+  <div class="results-head"><h2 id="resultsTitle">Recent opportunities</h2><span id="resultsSubtitle">Loading listings…</span></div>
+  <p class="search-help" id="sourceNotice" role="status" hidden></p>
+  <div class="spell-suggestion" id="spellSuggestion" role="status" aria-live="polite" hidden></div>
+  <section class="jobs-list" id="jobResults" aria-live="polite">
+    <div class="feed-status">Loading current U.S. job listings…</div>
+  </section>
+  <button class="load-more" id="loadMore" type="button" hidden>Load more</button>
+  <p class="note">Remote listings are provided by <a href="https://jobicy.com/" target="_blank" rel="noopener noreferrer">Jobicy</a>; federal listings are provided by <a href="https://www.usajobs.gov/" target="_blank" rel="noopener noreferrer">USAJOBS</a>. Federal listings require a free API key from <a href="https://developer.usajobs.gov/apirequest/" target="_blank" rel="noopener noreferrer">USAJOBS Developer</a>. USAJOBS covers federal roles, not all private-sector or on-site jobs. Applying opens the original source listing.</p>
+{% endblock %}
+
+{% block scripts %}
+<script>
     const results = document.getElementById("jobResults");
     const loadMoreButton = document.getElementById("loadMore");
     let currentPage = 1;
@@ -217,29 +183,27 @@
       trackButton.addEventListener("click", async () => {
         trackButton.disabled = true;
         trackButton.textContent = "Adding…";
-        try {
-          const response = await fetch("/api/applications", {
-            method:"POST",
-            headers:{"Content-Type":"application/json"},
-            body:JSON.stringify({
-              company:job.company,
-              role:job.title,
-              status:"Saved",
-              location:`${job.workplace} · ${job.location}`,
-              salary:job.salary,
-              color:"#5167a8"
-            })
-          });
-          if (!response.ok) {
-            const error = await response.json();
-            throw new Error(error.error || "Could not add this job to your tracker.");
-          }
+        // api() (from static/app.js) adds the CSRF token. The posting link is
+        // saved too, so you can get back to it from your tracker.
+        const result = await api("/api/applications", {
+          method: "POST",
+          body: {
+            company: job.company,
+            role: job.title,
+            status: "Saved",
+            location: `${job.workplace} · ${job.location}`,
+            salary: job.salary,
+            job_url: job.url,
+          },
+        });
+        if (result.ok) {
           trackedJobs.add(job.id);
           trackButton.textContent = "Added to tracker";
-        } catch (error) {
+          toast(`Saved ${job.company} to your tracker`);
+        } else {
           trackButton.disabled = false;
           trackButton.textContent = "Track this job";
-          alert(error.message || "Could not add this job to your tracker.");
+          toast(result.data.error || "Could not add this job to your tracker.");
         }
       });
       actions.append(trackButton);
@@ -312,6 +276,5 @@
     });
     loadMoreButton.addEventListener("click", () => searchJobs(currentPage + 1));
     searchJobs(1);
-  </script>
-</body>
-</html>
+</script>
+{% endblock %}

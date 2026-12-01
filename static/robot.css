@@ -192,9 +192,10 @@
   .nav-item.active svg { filter: drop-shadow(0 0 4px #3ee6ff); }
 
   .profile { border-top-color: rgba(62, 230, 255, .15); }
+  .nav-divider { background: rgba(62, 230, 255, .15); }
 
   /* Avatars become hexagons (clip-path cuts the shape) */
-  .avatar, .avatar-image {
+  .avatar, .side-avatar {
     border-radius: 0;
     clip-path: polygon(25% 4%, 75% 4%, 100% 50%, 75% 96%, 25% 96%, 0 50%);
     background: #3ee6ff;
@@ -260,6 +261,13 @@
   tbody tr:hover td:first-child { box-shadow: inset 2px 0 0 var(--blue); } /* row marker */
   .logo { border-radius: 0; clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px); }
   .company-name { letter-spacing: .02em; }
+  th button { font-family: var(--font-mono); letter-spacing: .06em; }
+  .row-extras { font-family: var(--font-mono); text-transform: uppercase; letter-spacing: .05em; }
+
+  /* Reminder count on the bell, and the reminder cards */
+  .badge { border-radius: 0; font-family: var(--font-mono); box-shadow: 0 0 8px var(--red); }
+  .reminder { border-left: 2px solid var(--blue); background: color-mix(in srgb, var(--blue) 4%, transparent); }
+  .toast { border-color: var(--blue); box-shadow: var(--glow); font-family: var(--font-mono); letter-spacing: .04em; }
 
   /* -------------------------------------------------------------------
      7. STATUS TAGS — square "LED" badges with a glowing dot
@@ -328,7 +336,7 @@
     letter-spacing: .06em;
     transition: border-color .15s, color .15s, box-shadow .15s;
   }
-  .print-button, .back { font-size: 12px; }
+  .print-button, .back, .cancel { font-size: 12px; }
   .back { text-decoration: none; padding: 8px 12px; }
   .icon-btn:hover, .cancel:hover, .print-button:hover, .remove-entry:hover, .back:hover {
     border-color: var(--blue) !important;

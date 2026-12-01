@@ -1,0 +1,80 @@
+{#
+  BASE TEMPLATE — every logged-in page "extends" this file.
+  It holds what every page shares: the <head>, the sidebar, and the shared
+  CSS/JS. A page fills in the blocks:
+    {% block title %}    the browser tab title
+    {% block styles %}   CSS for that page only
+    {% block content %}  what goes inside <main>
+    {% block dialogs %}  pop-up <dialog> windows (placed outside the layout)
+    {% block scripts %}  JavaScript for that page only
+  `active_page` (set in the Python route) decides which nav item is lit up.
+#}
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Job Keeper{% endblock %} · Job Keeper</title>
+  {# The CSRF token that static/app.js sends with every data-changing request #}
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  {# Apply the saved light/dark theme before anything is drawn, so the page never flashes the wrong colors #}
+  <script>try { document.documentElement.dataset.theme = localStorage.getItem("jobKeeperTheme") || "dark"; } catch (e) {}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&family=Orbitron:wght@500;700;800&family=Chakra+Petch:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+  {% block styles %}{% endblock %}
+  {# Robotic theme last, so it overrides the styles above #}
+  <link rel="stylesheet" href="{{ url_for('static', filename='robot.css') }}">
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <a class="brand" href="{{ url_for('applications.home') }}"><span class="brand-mark" aria-hidden="true"></span><span>Job Keeper</span></a>
+      <nav aria-label="Main">
+        {# Each link: (page id, url, label, svg path). A loop keeps them identical on every page. #}
+        {% set nav_links = [
+          ("overview", url_for("applications.home"), "Overview", '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>'),
+          ("applications", url_for("applications.home", view="applications"), "Applications", '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/>'),
+          ("interviews", url_for("applications.home", view="interviews"), "Interviews", '<path d="M12 21s7-4 7-11V5l-7-2-7 2v5c0 7 7 11 7 11Z"/><path d="M9 12l2 2 4-4"/>'),
+          ("jobs", url_for("job_search.jobs"), "Find jobs", '<circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5M8 10h6M11 7v6"/>'),
+          ("resume", url_for("resume.resume"), "Resume", '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h8"/>'),
+          ("account", url_for("auth.account"), "Account", '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'),
+        ] %}
+        {% for page_id, href, label, icon in nav_links %}
+          <a class="nav-item{{ ' active' if active_page == page_id }}" id="nav-{{ page_id }}" href="{{ href }}"
+             {% if active_page == page_id %}aria-current="page"{% endif %} title="{{ label }}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">{{ icon|safe }}</svg><span>{{ label }}</span>
+          </a>
+        {% endfor %}
+        <div class="nav-divider"></div>
+        {# Light/dark toggle: static/app.js fills in the icon and label #}
+        <button class="nav-item" id="themeToggle" type="button"><span class="theme-icon" aria-hidden="true"></span><span class="theme-label">Theme</span></button>
+        <form class="nav-form" method="post" action="{{ url_for('auth.logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="nav-item" type="submit" title="Log out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg><span>Log out</span></button>
+        </form>
+      </nav>
+      {% if current_user %}
+      <div class="profile">
+        <a class="profile-link" href="{{ url_for('auth.account') }}" title="Account settings">
+          {% if current_user.profile_picture %}
+            <img class="side-avatar" src="{{ url_for('static', filename='avatars/' ~ current_user.profile_picture) }}" alt="">
+          {% else %}
+            {% set name_parts = current_user.name.split() %}
+            <div class="side-avatar" aria-hidden="true">{{ name_parts[0][0] }}{{ name_parts[-1][0] if name_parts|length > 1 }}</div>
+          {% endif %}
+          <div class="profile-meta"><div class="profile-name">{{ current_user.name }}</div><div class="profile-role">{{ current_user.headline or "Job seeker" }}</div></div>
+        </a>
+      </div>
+      {% endif %}
+    </aside>
+    <main>
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+  {% block dialogs %}{% endblock %}
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

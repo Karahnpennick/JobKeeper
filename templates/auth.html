@@ -44,6 +44,7 @@
       <p class="subtitle">{{ "Start tracking your applications today." if mode == "signup" else "Log in to continue to your tracker." }}</p>
       {% if error %}<div class="error">{{ error }}</div>{% endif %}
       <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         {% if mode == "signup" %}<label>Full name<input name="name" autocomplete="name" required placeholder="Jordan Davis"></label>{% endif %}
         <label>Email address<input name="email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
         <label>Password<input name="password" type="password" autocomplete="{{ 'new-password' if mode == 'signup' else 'current-password' }}" required minlength="{{ 8 if mode == 'signup' else 1 }}" placeholder="{{ 'At least 8 characters' if mode == 'signup' else 'Your password' }}"></label>
