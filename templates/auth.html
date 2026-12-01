@@ -6,7 +6,7 @@
   <title>{{ "Create account" if mode == "signup" else "Log in" }} - Job Keeper</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&family=Orbitron:wght@500;700;800&family=Chakra+Petch:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
   <style>
     :root { --navy:#07090e; --bg:#080a0f; --surface:#11151e; --line:#2a3140; --muted:#a0a9ba; --ink:#edf0f7; --accent:#465f9d; }
     * { box-sizing:border-box; }
@@ -30,6 +30,8 @@
     .switch a { color:#a1b5ee; font-weight:700; text-decoration:none; }
     @media (max-width:760px) { body { display:block; } .brand-panel { min-height:230px; padding:28px; } .pitch h1 { font-size:32px; } .auth-wrap { min-height:calc(100vh - 230px); } }
   </style>
+  <!-- Robotic theme: loaded after the page styles above so it can override them -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='robot.css') }}">
 </head>
 <body>
   <section class="brand-panel">

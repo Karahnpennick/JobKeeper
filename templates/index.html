@@ -6,7 +6,7 @@
   <title>Job Keeper</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&family=Orbitron:wght@500;700;800&family=Chakra+Petch:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg:#080a0f; --surface:#11151e; --ink:#edf0f7; --muted:#a0a9ba;
@@ -112,6 +112,8 @@
     }
     @media (max-width: 620px) { .topbar { flex-wrap:wrap; } .top-actions { flex-wrap:wrap; justify-content:flex-end; } }
   </style>
+  <!-- Robotic theme: loaded after the page styles above so it can override them -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='robot.css') }}">
 </head>
 <body>
   <div class="shell">

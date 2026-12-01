@@ -6,7 +6,7 @@
   <title>Resume builder - Job Keeper</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&family=Orbitron:wght@500;700;800&family=Chakra+Petch:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
   <style>
     :root { --bg:#080a0f; --surface:#11151e; --ink:#edf0f7; --muted:#a0a9ba; --line:#252c39; --navy:#07090e; --blue:#a1b5ee; --lavender:#20283a; --action:#465f9d; color-scheme:dark; }
     :root[data-theme="light"] { --bg:#f4f5f7; --surface:#fff; --ink:#1e1f24; --muted:#777b86; --line:#e8e9ed; --navy:#202b4e; --blue:#5167a8; --lavender:#eef1fa; --action:#202b4e; color-scheme:light; }
@@ -82,6 +82,8 @@
       .resume-section h3 { border-color:#dfe3ed !important; }
     }
   </style>
+  <!-- Robotic theme: loaded after the page styles above so it can override them -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='robot.css') }}">
 </head>
 <body>
   <div class="shell">

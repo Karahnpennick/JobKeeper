@@ -6,7 +6,7 @@
   <title>Account - Job Keeper</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&family=Orbitron:wght@500;700;800&family=Chakra+Petch:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
   <style>
     :root { --bg:#080a0f; --surface:#11151e; --ink:#edf0f7; --muted:#a0a9ba; --line:#252c39; --navy:#07090e; --lavender:#20283a; --action:#465f9d; --banner-start:#0d111a; --banner-end:#1a2340; color-scheme:dark; }
     :root[data-theme="light"] { --bg:#f4f5f7; --surface:#fff; --ink:#1e1f24; --muted:#777b86; --line:#e8e9ed; --navy:#202b4e; --lavender:#eef1fa; --action:#202b4e; --banner-start:#28365d; --banner-end:#6576a8; color-scheme:light; }
@@ -46,6 +46,8 @@
     .save { height:42px; border:0; border-radius:9px; background:var(--action); color:#fff; padding:0 16px; font-weight:700; }
     @media (max-width:760px) { .shell { display:block; } aside { display:none; } main { padding:22px 14px 84px; } .form-grid { grid-template-columns:1fr; } label.full,.section-title { grid-column:auto; } }
   </style>
+  <!-- Robotic theme: loaded after the page styles above so it can override them -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='robot.css') }}">
 </head>
 <body>
   <div class="shell">
