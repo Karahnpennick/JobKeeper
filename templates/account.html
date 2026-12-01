@@ -5,7 +5,6 @@
 <style>
     main { width:min(980px,100%); }
     .topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; }
-    .back { color:var(--muted); text-decoration:none; border:1px solid var(--line); background:var(--surface); height:40px; border-radius:9px; padding:0 13px; display:flex; align-items:center; gap:8px; }
     .card { background:var(--surface); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
     .profile-banner { height:108px; background:linear-gradient(135deg,var(--banner-start),var(--banner-end)); }
     .profile-head { display:flex; align-items:flex-end; gap:16px; padding:0 24px 20px; }
@@ -31,7 +30,7 @@
 {% endblock %}
 
 {% block content %}
-  <header class="topbar"><h1>Account settings</h1><a class="back" href="/">&#8592; Back to tracker</a></header>
+  <header class="topbar"><h1>Account settings</h1></header>
   <section class="card">
     <div class="profile-banner"></div>
     {% if message %}<div class="message">{{ message }}</div>{% endif %}

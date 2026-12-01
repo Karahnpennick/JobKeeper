@@ -34,9 +34,8 @@
       <nav aria-label="Main">
         {# Each link: (page id, url, label, svg path). A loop keeps them identical on every page. #}
         {% set nav_links = [
-          ("overview", url_for("applications.home"), "Overview", '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>'),
-          ("applications", url_for("applications.home", view="applications"), "Applications", '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/>'),
-          ("interviews", url_for("applications.home", view="interviews"), "Interviews", '<path d="M12 21s7-4 7-11V5l-7-2-7 2v5c0 7 7 11 7 11Z"/><path d="M9 12l2 2 4-4"/>'),
+          ("tracker", url_for("applications.home"), "Tracker", '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>'),
+          ("interviews", url_for("applications.interviews"), "Interviews", '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18M8 14h3v3H8z"/>'),
           ("jobs", url_for("job_search.jobs"), "Find jobs", '<circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5M8 10h6M11 7v6"/>'),
           ("resume", url_for("resume.resume"), "Resume", '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h8"/>'),
           ("account", url_for("auth.account"), "Account", '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'),

@@ -77,8 +77,36 @@ def init_db():
             ("linkedin", "TEXT"),
             ("profile_picture", "TEXT"),
         ))
-        # New application fields: free-form notes and a link to the job posting
+        # Newer application fields:
+        #   notes, job_url  - free-form notes and a link to the posting
+        #   interview_at    - interview date/time, e.g. "2026-12-03T14:00"
+        #   deleted_at      - when it was deleted. Deleting only sets this
+        #                     ("soft delete") so the Undo button can bring it back.
         add_missing_columns(db, "applications", (
             ("notes", "TEXT"),
             ("job_url", "TEXT"),
+            ("interview_at", "TEXT"),
+            ("deleted_at", "DATETIME"),
         ))
+
+        # One row each time an application's status changes, for the
+        # history timeline: Saved (Nov 1) -> Applied (Nov 3) -> Interview (Nov 20)
+        db.executescript(
+            """
+            CREATE TABLE IF NOT EXISTS status_history (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                application_id INTEGER NOT NULL,
+                status TEXT NOT NULL,
+                changed_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (application_id) REFERENCES applications(id) ON DELETE CASCADE
+            );
+            CREATE INDEX IF NOT EXISTS idx_history_application ON status_history(application_id);
+            """
+        )
+        # Applications made before history existed get one starting entry:
+        # their current status, dated when they were added.
+        db.execute(
+            """INSERT INTO status_history (application_id, status, changed_at)
+               SELECT id, status, created_at FROM applications
+               WHERE id NOT IN (SELECT application_id FROM status_history)"""
+        )

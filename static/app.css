@@ -75,7 +75,10 @@ h1 { font-family: "Manrope"; font-size: 29px; letter-spacing: -1px; margin: 0; }
 .toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
          background: var(--surface); color: var(--ink); border: 1px solid var(--line); padding: 11px 16px;
          font-size: 13px; z-index: 50; transition: opacity .2s, transform .2s; }
-.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.toast { display: flex; align-items: center; gap: 14px; }
+.toast-action { border: 0; background: transparent; color: var(--blue); font: inherit; font-weight: 700;
+                text-transform: uppercase; letter-spacing: .06em; padding: 2px 4px; }
 
 /* ---- Smaller screens ----
    Under 900px: the sidebar shrinks to icons only.

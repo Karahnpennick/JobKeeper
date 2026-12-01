@@ -440,6 +440,32 @@
   }
   .section, .resume-section h3 { border-color: var(--line); }
 
+  /* Tracker board: columns are "bays", cards are plates */
+  .column { border-radius: 0; }
+  .column-head { background: color-mix(in srgb, var(--blue) 5%, transparent); }
+  .board-card {
+    border-radius: 0;
+    clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .board-card:hover, .board-card:focus { box-shadow: var(--glow); }
+  .column-empty { font-family: var(--font-mono); text-transform: uppercase; letter-spacing: .06em; font-size: 10.5px; }
+  .tab .count { font-family: var(--font-mono); }
+
+  /* History timeline: square glowing dots */
+  .timeline li::before { box-shadow: 0 0 6px var(--blue); }
+  .timeline time { font-family: var(--font-mono); }
+
+  /* Interviews page */
+  .interview-card { border-radius: 0; clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut)); }
+  .interview-card:hover { border-color: color-mix(in srgb, var(--blue) 50%, var(--line)); }
+  .when .day, .when .time { font-family: var(--font-mono); }
+  .when .date { font-family: var(--font-display); color: var(--ink); }
+  .edit { font-family: var(--font-mono); text-transform: uppercase; letter-spacing: .06em; }
+  .edit:hover { border-color: var(--blue); color: var(--blue); box-shadow: var(--glow); }
+  .empty-state { font-family: var(--font-mono); }
+  .group h2 { font-family: var(--font-display); text-transform: uppercase; letter-spacing: .05em; }
+
   /* -------------------------------------------------------------------
      13. ANIMATIONS
      ------------------------------------------------------------------- */

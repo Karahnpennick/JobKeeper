@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Applications{% endblock %}
+{% block title %}Tracker{% endblock %}
 
 {% block styles %}
 <style>
@@ -11,11 +11,13 @@
   .stat-icon svg { width: 14px; }
   .stat-value { font-family: "Manrope"; font-size: 27px; font-weight: 800; margin-top: 10px; }
 
-  /* ---- Tabs, search and filter row ---- */
+  /* ---- Tabs, view switch, search and filter row ---- */
   .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+  .toolbar-left { display: flex; gap: 10px; flex-wrap: wrap; }
   .tabs { display: flex; gap: 3px; background: var(--line); padding: 3px; border-radius: 9px; }
   .tab { border: 0; background: transparent; color: var(--muted); border-radius: 7px; height: 34px; padding: 0 13px; font-size: 13px; font-weight: 600; }
   .tab.active { background: var(--surface); color: var(--ink); }
+  .tab .count { opacity: .6; margin-left: 5px; }
   .filters { display: flex; gap: 8px; flex-wrap: wrap; }
   .filter, .search { height: 38px; border: 1px solid var(--line); background: var(--surface); border-radius: 9px; color: var(--ink); }
   .filter { width: auto; padding: 0 11px; }
@@ -23,7 +25,7 @@
             background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23777b86' stroke-width='1.7' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E");
             background-repeat: no-repeat; background-position: 11px center; }
 
-  /* ---- Applications table ---- */
+  /* ---- Table view ---- */
   .table-wrap { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
   table { width: 100%; border-collapse: collapse; }
   th { height: 43px; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .55px; text-align: left; border-bottom: 1px solid var(--line); padding: 0 16px; }
@@ -36,9 +38,10 @@
   .logo { width: 36px; height: 36px; flex: none; border-radius: 9px; display: grid; place-items: center; color: #fff; font-family: "Manrope"; font-weight: 800; font-size: 12px; }
   .company-name { font-weight: 700; }
   .role { color: var(--muted); font-size: 12px; margin-top: 2px; }
-  .row-extras { display: flex; gap: 10px; margin-top: 4px; font-size: 11px; }
+  .row-extras { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 4px; font-size: 11px; }
   .row-extras a { color: var(--blue); text-decoration: none; }
-  .row-extras .has-notes { color: var(--muted); }
+  .row-extras .muted { color: var(--muted); }
+  .row-extras .soon { color: var(--amber); }
   .status { display: inline-flex; align-items: center; border-radius: 999px; padding: 5px 9px; font-size: 11px; font-weight: 700; }
   .status.applied { background: var(--lavender); color: var(--blue); }
   .status.interview { background: var(--amber-bg); color: var(--amber); }
@@ -51,9 +54,27 @@
   .empty { text-align: center; color: var(--muted); padding: 48px !important; height: auto; }
   .empty button { margin: 14px auto 0; }
 
-  /* ---- Primary button ---- */
+  /* ---- Board view: one column per status, drag cards between them ---- */
+  .board { display: grid; grid-template-columns: repeat(5, minmax(200px, 1fr)); gap: 12px; overflow-x: auto; padding-bottom: 6px; }
+  .board[hidden], .table-wrap[hidden] { display: none; }
+  .column { background: color-mix(in srgb, var(--surface) 60%, transparent); border: 1px solid var(--line); min-height: 320px; display: flex; flex-direction: column; }
+  .column-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 12px 10px; border-bottom: 1px solid var(--line); }
+  .column-head .count { color: var(--muted); font-size: 12px; }
+  .column-cards { display: grid; align-content: start; gap: 8px; padding: 10px; flex: 1; }
+  .column.drop-target { border-color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue); }   /* highlight while dragging over */
+  .board-card { background: var(--surface); border: 1px solid var(--line); padding: 11px 12px; cursor: grab; }
+  .board-card:active { cursor: grabbing; }
+  .board-card.dragging { opacity: .4; }
+  .board-card:hover, .board-card:focus { border-color: var(--blue); outline: none; }
+  .card-company { font-weight: 700; font-size: 13px; }
+  .card-role { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .board-card .row-extras { margin-top: 7px; }
+  .column-empty { color: var(--muted); font-size: 12px; text-align: center; padding: 18px 6px; border: 1px dashed var(--line); }
+
+  /* ---- Buttons ---- */
   .add-btn { height: 40px; border: 0; border-radius: 9px; background: var(--action); color: #fff; padding: 0 16px; display: flex; gap: 8px; align-items: center; font-weight: 600; }
   .add-btn span { font-size: 19px; line-height: 1; }
+  a.icon-btn { text-decoration: none; }
 
   /* Red number on the bell when there are reminders */
   .badge { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px;
@@ -61,7 +82,7 @@
   .badge[hidden] { display: none; }
 
   /* ---- Pop-up dialogs ---- */
-  dialog { border: 0; border-radius: 14px; width: min(560px, calc(100vw - 32px)); padding: 0; background: var(--surface); color: var(--ink); }
+  dialog { border: 0; border-radius: 14px; width: min(580px, calc(100vw - 32px)); max-height: calc(100vh - 40px); padding: 0; background: var(--surface); color: var(--ink); }
   dialog::backdrop { background: rgba(20,25,40,.38); }
   .modal-head { display: flex; justify-content: space-between; align-items: center; padding: 20px 22px 14px; }
   .modal-head h2 { margin: 0; font-family: "Manrope"; font-size: 19px; }
@@ -77,6 +98,18 @@
   .form-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
   .cancel { height: 40px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 8px; padding: 0 14px; }
 
+  /* Status history timeline inside the edit dialog */
+  .history { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 14px; }
+  .history[hidden] { display: none; }
+  .history h3 { margin: 0 0 12px; font-size: 12px; color: var(--muted); }
+  .timeline { list-style: none; margin: 0; padding: 0; }
+  .timeline li { position: relative; padding: 0 0 14px 24px; font-size: 13px; display: flex; align-items: center; gap: 8px; }
+  .timeline li::before { content: ""; position: absolute; left: 3px; top: 8px; width: 9px; height: 9px; background: var(--blue); }   /* the dot */
+  .timeline li::after { content: ""; position: absolute; left: 7px; top: 19px; bottom: 0; width: 1px; background: var(--line); }    /* the line down to the next dot */
+  .timeline li:last-child { padding-bottom: 0; }
+  .timeline li:last-child::after { display: none; }
+  .timeline time { color: var(--muted); font-size: 12px; }
+
   /* Reminder list in the notifications dialog */
   .reminders { padding: 4px 22px 22px; display: grid; gap: 8px; }
   .reminder { border: 1px solid var(--line); padding: 12px; }
@@ -84,7 +117,7 @@
   .reminder p { color: var(--muted); font-size: 12px; margin: 3px 0 0; }
   .reminder button { margin-top: 8px; height: 30px; font-size: 11px; padding: 0 10px; }
 
-  /* ---- Smaller screens: hide less important columns ---- */
+  /* ---- Smaller screens ---- */
   @media (max-width: 900px) {
     .stats { grid-template-columns: 1fr 1fr; }
     th:nth-child(4), td:nth-child(4), th:nth-child(5), td:nth-child(5) { display: none; }
@@ -94,6 +127,8 @@
     .search { width: 100%; } .filters { width: 100%; }
     th:nth-child(3), td:nth-child(3) { display: none; }
     td { padding: 0 10px; }
+    .board { grid-template-columns: repeat(5, 78vw) !important; scroll-snap-type: x mandatory; }   /* swipe between columns */
+    .column { scroll-snap-align: start; }
     .form-grid { grid-template-columns: 1fr; } label.full { grid-column: auto; }
   }
 </style>
@@ -101,8 +136,11 @@
 
 {% block content %}
   <header class="topbar">
-    <h1>Applications</h1>
+    <h1>Tracker</h1>
     <div class="top-actions">
+      <a class="icon-btn" href="{{ url_for('applications.export_applications') }}" title="Download as a spreadsheet (CSV)" aria-label="Download as a spreadsheet (CSV)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg>
+      </a>
       <button class="icon-btn" id="notificationsButton" title="Reminders" aria-label="Reminders">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg>
         <span class="badge" id="reminderBadge" hidden></span>
@@ -119,10 +157,18 @@
   </section>
 
   <div class="toolbar">
-    <div class="tabs" role="tablist">
-      <button class="tab active" data-view="all" role="tab">All</button>
-      <button class="tab" data-view="active" role="tab">Active</button>
-      <button class="tab" data-view="archived" role="tab">Archived</button>
+    <div class="toolbar-left">
+      {# Groups: Wishlist = saved but not applied yet, Active = waiting or in progress, Closed = rejected #}
+      <div class="tabs" role="tablist" aria-label="Group">
+        <button class="tab active" data-group="all" role="tab">All<span class="count"></span></button>
+        <button class="tab" data-group="wishlist" role="tab" title="Saved jobs you haven't applied to yet">Wishlist<span class="count"></span></button>
+        <button class="tab" data-group="active" role="tab" title="Applied, interviewing, or have an offer">Active<span class="count"></span></button>
+        <button class="tab" data-group="closed" role="tab" title="Rejected">Closed<span class="count"></span></button>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Layout">
+        <button class="tab active" data-layout="table" role="tab">Table</button>
+        <button class="tab" data-layout="board" role="tab">Board</button>
+      </div>
     </div>
     <div class="filters">
       <input class="search" id="search" type="search" placeholder="Search company, role, notes" aria-label="Search applications">
@@ -130,7 +176,7 @@
     </div>
   </div>
 
-  <div class="table-wrap">
+  <div class="table-wrap" id="tableView">
     <table>
       <thead><tr>
         <th><button type="button" data-sort="company">Company</button></th>
@@ -143,6 +189,8 @@
       <tbody id="applicationRows"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody>
     </table>
   </div>
+
+  <div class="board" id="boardView" hidden></div>
 {% endblock %}
 
 {% block dialogs %}
@@ -156,10 +204,15 @@
         <label>Job title<input name="role" required maxlength="160" placeholder="e.g. Software Engineer Intern"></label>
         <label>Status<select name="status"><option>Saved</option><option selected>Applied</option><option>Interview</option><option>Offer</option><option>Rejected</option></select></label>
         <label>Date applied<input name="date" type="date"></label>
+        <label>Interview date &amp; time<input name="interview_at" type="datetime-local"></label>
         <label>Location<input name="location" maxlength="120" placeholder="Charlotte, NC"></label>
-        <label>Salary<input name="salary" maxlength="60" placeholder="e.g. $70k – $85k"></label>
+        <label class="full">Salary<input name="salary" maxlength="60" placeholder="e.g. $70k – $85k"></label>
         <label class="full">Job posting link<input name="job_url" type="url" maxlength="500" placeholder="https://…"></label>
-        <label class="full">Notes<textarea name="notes" maxlength="2000" placeholder="Recruiter name, interview date, what to prepare…"></textarea></label>
+        <label class="full">Notes<textarea name="notes" maxlength="2000" placeholder="Recruiter name, what to prepare, questions to ask…"></textarea></label>
+        <section class="history" id="historySection" hidden>
+          <h3>History</h3>
+          <ol class="timeline" id="historyList"></ol>
+        </section>
       </div>
       <p class="form-error" id="formError" role="alert"></p>
       <div class="form-actions"><button class="cancel" type="button" data-close>Cancel</button><button class="add-btn" type="submit" id="saveButton">Save application</button></div>
@@ -176,14 +229,24 @@
 <script>
   // ---------------------------------------------------------------
   // State: everything the page knows lives in these variables.
-  // render() redraws the table from them whenever something changes.
+  // render() redraws the table or board from them whenever something changes.
   // ---------------------------------------------------------------
   let applications = [];        // the list from /api/applications
-  let currentView = "all";      // which tab is selected
+  let currentGroup = "all";     // which tab: all / wishlist / active / closed
+  let layout = "table";         // "table" or "board"
+  try { if (localStorage.getItem("jobKeeperLayout") === "board") layout = "board"; } catch (error) {}  // remembered between visits
   let sort = { key: "created", direction: -1 };   // newest first by default
   const FOLLOW_UP_DAYS = 14;    // "Applied" this long with no update -> remind to follow up
+  const STATUS_ORDER = ["Saved", "Applied", "Interview", "Offer", "Rejected"];
+  const GROUPS = {
+    all: STATUS_ORDER,
+    wishlist: ["Saved"],
+    active: ["Applied", "Interview", "Offer"],
+    closed: ["Rejected"],
+  };
 
   const rows = document.getElementById("applicationRows");
+  const board = document.getElementById("boardView");
   const dialog = document.getElementById("applicationDialog");
   const form = document.getElementById("applicationForm");
   const formError = document.getElementById("formError");
@@ -201,9 +264,26 @@
   }
   function daysSince(app) {
     // Use the "date applied" if set, otherwise when it was added to the tracker
-    const start = app.date ? new Date(app.date + "T00:00:00") : new Date((app.created_at || "").replace(" ", "T") + "Z");
-    if (Number.isNaN(start.getTime())) return 0;
+    const start = app.date ? new Date(app.date + "T00:00:00") : parseServerTime(app.created_at);
+    if (!start || Number.isNaN(start.getTime())) return 0;
     return Math.floor((Date.now() - start.getTime()) / 86400000);   // 86,400,000 ms in a day
+  }
+  function findApp(id) {
+    return applications.find(app => String(app.id) === String(id));
+  }
+
+  // The small line under the role: upcoming interview, posting link, notes
+  function extrasHtml(app) {
+    const parts = [];
+    const interview = parseLocalTime(app.interview_at);
+    const startOfToday = new Date(new Date().toDateString());
+    if (interview && interview >= startOfToday) {
+      const soon = interview - Date.now() < 2 * 86400000;     // within 2 days -> highlight
+      parts.push(`<span class="${soon ? "soon" : "muted"}">Interview ${escapeHtml(relativeDay(interview).toLowerCase())}</span>`);
+    }
+    if (app.job_url) parts.push(`<a href="${escapeHtml(app.job_url)}" target="_blank" rel="noopener noreferrer">Posting ↗</a>`);
+    if (app.notes) parts.push(`<span class="muted" title="${escapeHtml(app.notes)}">Has notes</span>`);
+    return parts.length ? `<div class="row-extras">${parts.join("")}</div>` : "";
   }
 
   // ---------- Talking to the server ----------
@@ -217,27 +297,46 @@
     }
   }
 
+  // Save a change to one application (used by board drag-and-drop)
+  async function updateApplication(app, changes) {
+    const result = await api(`/api/applications/${app.id}`, { method: "PUT", body: { ...app, ...changes } });
+    if (!result.ok) toast(result.data.error || "Could not save this change.");
+    await loadApplications();
+    return result.ok;
+  }
+
   // ---------- Stats + reminders ----------
   function updateStats() {
-    const total = applications.length;
     const count = status => applications.filter(a => a.status === status).length;
     // "Response rate" = share of sent applications (not just Saved) that got any answer
     const sent = applications.filter(a => a.status !== "Saved").length;
     const responded = count("Interview") + count("Offer") + count("Rejected");
-    document.getElementById("statTotal").textContent = total;
+    document.getElementById("statTotal").textContent = applications.length;
     document.getElementById("statInterview").textContent = count("Interview");
     document.getElementById("statOffers").textContent = count("Offer");
     document.getElementById("statRate").textContent = sent ? Math.round(responded / sent * 100) + "%" : "0%";
+    // Numbers on the group tabs
+    document.querySelectorAll("[data-group]").forEach(tab => {
+      tab.querySelector(".count").textContent = applications.filter(a => GROUPS[tab.dataset.group].includes(a.status)).length;
+    });
   }
 
   function getReminders() {
-    const interviews = applications
-      .filter(app => app.status === "Interview")
-      .map(app => ({ app, text: "Interview in progress. Check your notes and prepare." }));
-    const followUps = applications
-      .filter(app => app.status === "Applied" && daysSince(app) >= FOLLOW_UP_DAYS)
-      .map(app => ({ app, text: `Applied ${daysSince(app)} days ago with no update. Consider following up.` }));
-    return [...interviews, ...followUps];
+    const reminders = [];
+    for (const app of applications) {
+      const interview = parseLocalTime(app.interview_at);
+      if (app.status === "Interview" && interview) {
+        const hoursAway = (interview - Date.now()) / 3600000;
+        if (hoursAway > -3 && hoursAway < 48) {              // from 3 hours ago to 2 days ahead
+          reminders.push({ app, text: `Interview ${relativeDay(interview).toLowerCase()}, ${formatDateTime(interview)}. Review your notes.` });
+        }
+      } else if (app.status === "Interview") {
+        reminders.push({ app, text: "You're interviewing. Add the interview date so you get a reminder." });
+      } else if (app.status === "Applied" && daysSince(app) >= FOLLOW_UP_DAYS) {
+        reminders.push({ app, text: `Applied ${daysSince(app)} days ago with no update. Consider following up.` });
+      }
+    }
+    return reminders;
   }
 
   function updateReminderBadge() {
@@ -247,75 +346,144 @@
     badge.hidden = total === 0;
   }
 
-  // ---------- Drawing the table ----------
+  // ---------- Which applications to show ----------
   function sortValue(app, key) {
     if (key === "created") return app.id;   // higher id = added later
-    if (key === "status") return ["Saved", "Applied", "Interview", "Offer", "Rejected"].indexOf(app.status);
+    if (key === "status") return STATUS_ORDER.indexOf(app.status);
     return (app[key] || "").toLowerCase();
   }
 
-  function render() {
+  function visibleApplications() {
     const term = document.getElementById("search").value.trim().toLowerCase();
     const status = document.getElementById("statusFilter").value;
-    const filtered = applications.filter(app => {
-      const matchesView = currentView === "all"
-        || (currentView === "active" ? ["Applied", "Interview", "Offer"].includes(app.status) : ["Rejected", "Saved"].includes(app.status));
-      // FIX: this used .toLower(), which doesn't exist in JavaScript, so typing in the search box threw an error
-      const haystack = `${app.company} ${app.role} ${app.location || ""} ${app.notes || ""}`.toLowerCase();
-      const matchesSearch = !term || haystack.includes(term);
-      const matchesStatus = status === "all" || app.status === status;
-      return matchesView && matchesSearch && matchesStatus;
-    });
-    filtered.sort((a, b) => {
-      const x = sortValue(a, sort.key), y = sortValue(b, sort.key);
-      return (x > y ? 1 : x < y ? -1 : 0) * sort.direction;
-    });
+    return applications
+      .filter(app => GROUPS[currentGroup].includes(app.status))
+      .filter(app => status === "all" || app.status === status)
+      // FIX (earlier): this used .toLower(), which doesn't exist in JavaScript
+      .filter(app => !term || `${app.company} ${app.role} ${app.location || ""} ${app.notes || ""}`.toLowerCase().includes(term))
+      .sort((a, b) => {
+        const x = sortValue(a, sort.key), y = sortValue(b, sort.key);
+        return (x > y ? 1 : x < y ? -1 : 0) * sort.direction;
+      });
+  }
 
+  function render() {
+    document.getElementById("tableView").hidden = layout !== "table";
+    board.hidden = layout !== "board";
+    document.querySelectorAll("[data-layout]").forEach(tab => tab.classList.toggle("active", tab.dataset.layout === layout));
+    const visible = visibleApplications();
+    if (layout === "table") renderTable(visible); else renderBoard(visible);
+    updateStats();
+    updateReminderBadge();
+  }
+
+  // ---------- Table view ----------
+  function renderTable(visible) {
     // Show ▲/▼ on the column being sorted
     document.querySelectorAll("[data-sort]").forEach(button => {
       button.dataset.arrow = button.dataset.sort === sort.key ? (sort.direction === 1 ? "▲" : "▼") : "";
     });
-
     if (!applications.length) {
       rows.innerHTML = `<tr><td colspan="6" class="empty">No applications yet.<br>
         <button class="add-btn" type="button" data-action="add"><span>+</span> Add your first one</button></td></tr>`;
-    } else if (!filtered.length) {
-      rows.innerHTML = `<tr><td colspan="6" class="empty">No applications match your search or filters.</td></tr>`;
-    } else {
-      // Every value typed by a user goes through escapeHtml() before it's put into HTML
-      rows.innerHTML = filtered.map(app => `
-        <tr data-id="${app.id}">
-          <td><div class="company-cell">
-            <div class="logo" style="background:${escapeHtml(app.color || palette[app.id % palette.length])}" aria-hidden="true">${escapeHtml(initials(app.company))}</div>
-            <div>
-              <div class="company-name">${escapeHtml(app.company)}</div>
-              <div class="role">${escapeHtml(app.role)}</div>
-              <div class="row-extras">
-                ${app.job_url ? `<a href="${escapeHtml(app.job_url)}" target="_blank" rel="noopener noreferrer">Posting ↗</a>` : ""}
-                ${app.notes ? `<span class="has-notes" title="${escapeHtml(app.notes)}">Has notes</span>` : ""}
-              </div>
-            </div>
-          </div></td>
-          <td><span class="status ${app.status.toLowerCase()}">${escapeHtml(app.status)}</span></td>
-          <td>${escapeHtml(app.location || "Not set")}</td>
-          <td>${formatDate(app.date)}</td>
-          <td>${escapeHtml(app.salary || "Not set")}</td>
-          <td><div class="row-actions">
-            <button class="icon-btn" type="button" data-action="edit" title="Edit ${escapeHtml(app.company)}" aria-label="Edit ${escapeHtml(app.company)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
-            <button class="icon-btn delete" type="button" data-action="delete" title="Delete ${escapeHtml(app.company)}" aria-label="Delete ${escapeHtml(app.company)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></button>
-          </div></td>
-        </tr>`).join("");
+      return;
     }
-    updateStats();
-    updateReminderBadge();
+    if (!visible.length) {
+      rows.innerHTML = `<tr><td colspan="6" class="empty">No applications match your search or filters.</td></tr>`;
+      return;
+    }
+    // Every value typed by a user goes through escapeHtml() before it's put into HTML
+    rows.innerHTML = visible.map(app => `
+      <tr data-id="${app.id}">
+        <td><div class="company-cell">
+          <div class="logo" style="background:${escapeHtml(app.color || palette[app.id % palette.length])}" aria-hidden="true">${escapeHtml(initials(app.company))}</div>
+          <div>
+            <div class="company-name">${escapeHtml(app.company)}</div>
+            <div class="role">${escapeHtml(app.role)}</div>
+            ${extrasHtml(app)}
+          </div>
+        </div></td>
+        <td><span class="status ${app.status.toLowerCase()}">${escapeHtml(app.status)}</span></td>
+        <td>${escapeHtml(app.location || "Not set")}</td>
+        <td>${formatDate(app.date)}</td>
+        <td>${escapeHtml(app.salary || "Not set")}</td>
+        <td><div class="row-actions">
+          <button class="icon-btn" type="button" data-action="edit" title="Edit ${escapeHtml(app.company)}" aria-label="Edit ${escapeHtml(app.company)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
+          <button class="icon-btn delete" type="button" data-action="delete" title="Delete ${escapeHtml(app.company)}" aria-label="Delete ${escapeHtml(app.company)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></button>
+        </div></td>
+      </tr>`).join("");
   }
+
+  // ---------- Board view ----------
+  function renderBoard(visible) {
+    // Only show the columns for the selected tab (e.g. Active = 3 columns)
+    const statuses = GROUPS[currentGroup];
+    board.style.gridTemplateColumns = `repeat(${statuses.length}, minmax(200px, 1fr))`;
+    board.innerHTML = statuses.map(status => {
+      const cards = visible.filter(app => app.status === status);
+      return `
+        <section class="column" data-status="${status}" aria-label="${status}">
+          <div class="column-head"><span class="status ${status.toLowerCase()}">${status}</span><span class="count">${cards.length}</span></div>
+          <div class="column-cards">
+            ${cards.length ? cards.map(app => `
+              <article class="board-card" draggable="true" data-id="${app.id}" tabindex="0" aria-label="${escapeHtml(app.company)}, ${escapeHtml(app.role)}. Press Enter to edit.">
+                <div class="card-company">${escapeHtml(app.company)}</div>
+                <div class="card-role">${escapeHtml(app.role)}</div>
+                ${extrasHtml(app)}
+              </article>`).join("") : `<div class="column-empty">Drag a card here</div>`}
+          </div>
+        </section>`;
+    }).join("");
+  }
+
+  // Drag and drop (built into HTML5): dragstart remembers which card, dragover
+  // allows the drop and highlights the column, drop saves the new status.
+  let draggedId = null;
+  board.addEventListener("dragstart", event => {
+    const card = event.target.closest(".board-card");
+    if (!card) return;
+    draggedId = card.dataset.id;
+    card.classList.add("dragging");
+    event.dataTransfer.effectAllowed = "move";
+    event.dataTransfer.setData("text/plain", draggedId);   // Firefox only starts a drag if some data is set
+  });
+  board.addEventListener("dragend", () => {
+    draggedId = null;
+    board.querySelectorAll(".dragging, .drop-target").forEach(el => el.classList.remove("dragging", "drop-target"));
+  });
+  board.addEventListener("dragover", event => {
+    const column = event.target.closest(".column");
+    if (!column || !draggedId) return;
+    event.preventDefault();                          // preventDefault here means "dropping is allowed"
+    board.querySelectorAll(".drop-target").forEach(el => el !== column && el.classList.remove("drop-target"));
+    column.classList.add("drop-target");
+  });
+  board.addEventListener("drop", async event => {
+    const column = event.target.closest(".column");
+    const app = findApp(draggedId);
+    if (!column || !app) return;
+    event.preventDefault();
+    const newStatus = column.dataset.status;
+    if (newStatus === app.status) return;
+    if (await updateApplication(app, { status: newStatus })) toast(`${app.company} moved to ${newStatus}`);
+  });
+  // Click or press Enter on a card to edit it. This is also how you change
+  // status on a phone, where dragging doesn't work.
+  board.addEventListener("click", event => {
+    const card = event.target.closest(".board-card");
+    if (card && !event.target.closest("a")) openForm(findApp(card.dataset.id));
+  });
+  board.addEventListener("keydown", event => {
+    const card = event.target.closest(".board-card");
+    if (card && event.key === "Enter") openForm(findApp(card.dataset.id));
+  });
 
   // ---------- Add / edit dialog ----------
   function openForm(app) {
     form.reset();
     formError.textContent = "";
     // Fill every field from the application (or leave blank when adding)
-    for (const name of ["id", "company", "role", "status", "date", "location", "salary", "job_url", "notes"]) {
+    for (const name of ["id", "company", "role", "status", "date", "interview_at", "location", "salary", "job_url", "notes"]) {
       form.elements[name].value = app ? (app[name] ?? "") : "";
     }
     if (!app) {
@@ -324,8 +492,21 @@
     }
     document.getElementById("dialogTitle").textContent = app ? "Edit application" : "Add application";
     document.getElementById("saveButton").textContent = app ? "Save changes" : "Save application";
+    document.getElementById("historySection").hidden = true;
     dialog.showModal();
     form.elements.company.focus();
+    if (app) loadHistory(app);
+  }
+
+  async function loadHistory(app) {
+    const result = await api(`/api/applications/${app.id}/history`);
+    if (!result.ok || !result.data.length) return;
+    document.getElementById("historyList").innerHTML = result.data.map(step => {
+      const when = parseServerTime(step.changed_at);
+      const label = when.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+      return `<li><span class="status ${escapeHtml(step.status.toLowerCase())}">${escapeHtml(step.status)}</span><time datetime="${when.toISOString()}">${label}</time></li>`;
+    }).join("");
+    document.getElementById("historySection").hidden = false;
   }
 
   form.addEventListener("submit", async event => {
@@ -333,8 +514,7 @@
     const data = Object.fromEntries(new FormData(form));
     const id = data.id;
     delete data.id;
-    const existing = applications.find(app => String(app.id) === id);
-    data.color = existing?.color || palette[applications.length % palette.length];
+    data.color = findApp(id)?.color || palette[applications.length % palette.length];
     const saveButton = document.getElementById("saveButton");
     saveButton.disabled = true;   // stops double-clicks from saving twice
     // PUT edits an existing application, POST adds a new one
@@ -351,15 +531,21 @@
     await loadApplications();
   });
 
+  // ---------- Delete with Undo ----------
+  // No "are you sure?" pop-up: it deletes right away and offers Undo for 7 seconds.
+  // The server keeps deleted applications for a day, so Undo can restore them.
   async function deleteApplication(app) {
-    if (!confirm(`Delete your application to ${app.company}? This can't be undone.`)) return;
     const result = await api(`/api/applications/${app.id}`, { method: "DELETE" });
-    if (result.ok) {
-      toast(`Deleted ${app.company}`);
-      await loadApplications();
-    } else {
-      toast(result.data.error || "Could not delete this application.");
-    }
+    if (!result.ok) return toast(result.data.error || "Could not delete this application.");
+    await loadApplications();
+    toast(`Deleted ${app.company}`, {
+      action: "Undo",
+      onAction: async () => {
+        const restored = await api(`/api/applications/${app.id}/restore`, { method: "POST" });
+        toast(restored.ok ? `Restored ${app.company}` : (restored.data.error || "Could not undo."));
+        await loadApplications();
+      },
+    });
   }
 
   // ---------- Clicks in the table ----------
@@ -369,8 +555,7 @@
     if (event.target.closest("a")) return;                  // let the "Posting" link open normally
     if (event.target.closest('[data-action="add"]')) return openForm(null);
     const row = event.target.closest("tr[data-id]");
-    if (!row) return;
-    const app = applications.find(item => String(item.id) === row.dataset.id);
+    const app = row && findApp(row.dataset.id);
     if (!app) return;
     if (event.target.closest('[data-action="delete"]')) deleteApplication(app);
     else openForm(app);                                      // edit button or anywhere else on the row
@@ -393,7 +578,7 @@
     const button = event.target.closest("[data-open]");
     if (!button) return;
     notificationsDialog.close();
-    openForm(applications.find(app => String(app.id) === button.dataset.open));
+    openForm(findApp(button.dataset.open));
   });
 
   // ---------- Other controls ----------
@@ -402,10 +587,14 @@
     button.addEventListener("click", () => button.closest("dialog").close()));
   document.getElementById("search").addEventListener("input", render);
   document.getElementById("statusFilter").addEventListener("change", render);
-  document.querySelectorAll(".tab").forEach(tab => tab.addEventListener("click", () => {
-    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
-    tab.classList.add("active");
-    currentView = tab.dataset.view;
+  document.querySelectorAll("[data-group]").forEach(tab => tab.addEventListener("click", () => {
+    document.querySelectorAll("[data-group]").forEach(t => t.classList.toggle("active", t === tab));
+    currentGroup = tab.dataset.group;
+    render();
+  }));
+  document.querySelectorAll("[data-layout]").forEach(tab => tab.addEventListener("click", () => {
+    layout = tab.dataset.layout;
+    try { localStorage.setItem("jobKeeperLayout", layout); } catch (error) {}
     render();
   }));
   document.querySelectorAll("[data-sort]").forEach(button => button.addEventListener("click", () => {
@@ -414,18 +603,13 @@
     render();
   }));
 
-  // ---------- Sidebar shortcuts (?view=applications / ?view=interviews) ----------
-  const view = new URLSearchParams(window.location.search).get("view");
-  if (view === "applications" || view === "interviews") {
-    document.getElementById("nav-overview").classList.remove("active");
-    document.getElementById(`nav-${view}`).classList.add("active");
-  }
-  if (view === "applications") {
-    document.querySelector(".toolbar").scrollIntoView({ behavior: "smooth", block: "start" });
-  } else if (view === "interviews") {
-    document.getElementById("statusFilter").value = "Interview";
-  }
-
-  loadApplications();
+  // ---------- Start ----------
+  // Other pages link here with ?edit=ID or ?add=1 to open the form straight away.
+  loadApplications().then(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("edit") && findApp(params.get("edit"))) openForm(findApp(params.get("edit")));
+    else if (params.get("add")) openForm(null);
+    if (params.has("edit") || params.has("add")) history.replaceState(null, "", window.location.pathname);  // tidy the URL
+  });
 </script>
 {% endblock %}

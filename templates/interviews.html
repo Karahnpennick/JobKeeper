@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Interviews{% endblock %}
+
+{#
+  INTERVIEWS PAGE
+  Shows applications in the "Interview" status, plus any with an interview
+  date set, in three groups: Upcoming (soonest first), Needs a date, Past.
+  It reads the same /api/applications data as the Tracker. Editing happens
+  on the Tracker page: the Edit link opens it with ?edit=<id>.
+#}
+
+{% block styles %}
+<style>
+  main { width: min(980px, 100%); }
+  .topbar p { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+  .group { margin-bottom: 28px; }
+  .group h2 { font-family: "Manrope"; font-size: 15px; margin: 0 0 12px; display: flex; gap: 8px; align-items: baseline; }
+  .group h2 .count { color: var(--muted); font-size: 12px; }
+  .list { display: grid; gap: 10px; }
+  .interview-card { display: grid; grid-template-columns: 160px minmax(0, 1fr) auto; gap: 18px; align-items: center;
+               background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+  .when { border-right: 1px solid var(--line); padding-right: 16px; }
+  .when .day { font-size: 12px; font-weight: 700; color: var(--blue); text-transform: uppercase; letter-spacing: .05em; }
+  .when .date { font-family: "Manrope"; font-size: 20px; font-weight: 800; margin-top: 3px; }
+  .when .time { color: var(--muted); font-size: 12px; margin-top: 2px; white-space: nowrap; }
+  .when.soon .day { color: var(--amber); }
+  .when.none .date { font-size: 14px; color: var(--muted); }
+  .details h3 { margin: 0; font-size: 16px; }
+  .details .role { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .details .notes { color: var(--muted); font-size: 12px; margin: 8px 0 0; white-space: pre-line; max-height: 3.4em; overflow: hidden; }
+  .details .links { display: flex; gap: 12px; margin-top: 8px; font-size: 12px; }
+  .details .links a { color: var(--blue); text-decoration: none; }
+  .edit { color: var(--ink); text-decoration: none; border: 1px solid var(--line); padding: 8px 12px; font-size: 12px; white-space: nowrap; }
+  .past .interview-card { opacity: .65; }
+  .empty-state { text-align: center; color: var(--muted); padding: 56px 20px; border: 1px dashed var(--line); }
+  .empty-state a { color: var(--blue); }
+  @media (max-width: 620px) {
+    .interview-card { grid-template-columns: 1fr; gap: 10px; }
+    .when { border-right: 0; padding-right: 0; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+    .when .date { font-size: 16px; margin: 0; }
+    .edit { justify-self: start; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+  <header class="topbar">
+    <div>
+      <h1>Interviews</h1>
+      <p>Your upcoming interviews, soonest first. Set dates from the Tracker's edit form.</p>
+    </div>
+  </header>
+  <div id="interviewGroups"><p class="empty-state">Loading…</p></div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const container = document.getElementById("interviewGroups");
+
+  // One interview card. Every value from the user goes through escapeHtml().
+  function interviewCard(app, when) {
+    let whenHtml;
+    if (when) {
+      const soon = when - Date.now() < 2 * 86400000 && when > Date.now();
+      whenHtml = `
+        <div class="when${soon ? " soon" : ""}">
+          <div class="day">${escapeHtml(relativeDay(when))}</div>
+          <div class="date">${when.toLocaleDateString("en-US", { month: "short", day: "numeric" })}</div>
+          <div class="time">${when.toLocaleDateString("en-US", { weekday: "long" })} · ${when.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}</div>
+        </div>`;
+    } else {
+      whenHtml = `<div class="when none"><div class="day">No date</div><div class="date">Not scheduled</div></div>`;
+    }
+    const links = [
+      app.job_url ? `<a href="${escapeHtml(app.job_url)}" target="_blank" rel="noopener noreferrer">Job posting ↗</a>` : "",
+      app.location ? `<span>${escapeHtml(app.location)}</span>` : "",
+    ].filter(Boolean).join("");
+    return `
+      <article class="interview-card">
+        ${whenHtml}
+        <div class="details">
+          <h3>${escapeHtml(app.company)}</h3>
+          <div class="role">${escapeHtml(app.role)}</div>
+          ${app.notes ? `<p class="notes">${escapeHtml(app.notes)}</p>` : ""}
+          ${links ? `<div class="links">${links}</div>` : ""}
+        </div>
+        <a class="edit" href="/?edit=${app.id}">${when ? "Edit" : "Add date"}</a>
+      </article>`;
+  }
+
+  function group(title, items, className = "") {
+    if (!items.length) return "";
+    return `
+      <section class="group ${className}">
+        <h2>${title}<span class="count">${items.length}</span></h2>
+        <div class="list">${items.map(({ app, when }) => interviewCard(app, when)).join("")}</div>
+      </section>`;
+  }
+
+  async function load() {
+    const result = await api("/api/applications");
+    if (!result.ok) {
+      container.innerHTML = `<p class="empty-state">${escapeHtml(result.data.error || "Could not load interviews.")}</p>`;
+      return;
+    }
+    // Interviewing now, or has an interview date set (even if it moved on to Offer/Rejected)
+    const items = result.data
+      .filter(app => app.status === "Interview" || app.interview_at)
+      .map(app => ({ app, when: parseLocalTime(app.interview_at) }));
+    const now = Date.now() - 3 * 3600000;   // count interviews from the last 3 hours as still "upcoming"
+    const upcoming = items.filter(item => item.when && item.when >= now).sort((a, b) => a.when - b.when);
+    const needsDate = items.filter(item => !item.when);
+    const past = items.filter(item => item.when && item.when < now).sort((a, b) => b.when - a.when);
+
+    container.innerHTML = items.length
+      ? group("Upcoming", upcoming) + group("Needs a date", needsDate) + group("Past", past, "past")
+      : `<p class="empty-state">No interviews yet. When an application moves to <strong>Interview</strong>,
+         it shows up here.<br><br><a href="/">Go to your tracker</a></p>`;
+  }
+
+  load();
+</script>
+{% endblock %}

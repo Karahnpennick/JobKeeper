@@ -60,8 +60,10 @@ async function api(url, options = {}) {
 
 // ---------- Toast messages ----------
 // toast("Saved!") shows a small message at the bottom for ~2.5 seconds.
+// toast("Deleted", {action: "Undo", onAction: fn}) adds a button and stays
+// up longer (7 seconds) so there's time to click it.
 let toastTimer;
-function toast(message) {
+function toast(message, options = {}) {
   let element = document.getElementById("toast");
   if (!element) {
     element = document.createElement("div");
@@ -70,10 +72,50 @@ function toast(message) {
     element.setAttribute("role", "status");   // screen readers announce it
     document.body.append(element);
   }
-  element.textContent = message;
+  element.replaceChildren(document.createTextNode(message));
+  if (options.action) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "toast-action";
+    button.textContent = options.action;
+    button.addEventListener("click", () => {
+      element.classList.remove("show");
+      options.onAction();
+    });
+    element.append(button);
+  }
   element.classList.add("show");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => element.classList.remove("show"), 2500);
+  toastTimer = setTimeout(() => element.classList.remove("show"), options.action ? 7000 : 2500);
+}
+
+// ---------- Dates ----------
+// The server stores times in UTC like "2026-11-30 20:48:00" (no time zone).
+// Adding "Z" tells JavaScript it's UTC, so it converts to your local time.
+function parseServerTime(value) {
+  return value ? new Date(value.replace(" ", "T") + "Z") : null;
+}
+
+// Interview times come from the date+time picker as local time, "2026-12-03T14:00"
+function parseLocalTime(value) {
+  return value ? new Date(value) : null;
+}
+
+// "Today", "Tomorrow", "In 5 days", "3 days ago"
+function relativeDay(date) {
+  const startOfDay = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const days = Math.round((startOfDay(date) - startOfDay(new Date())) / 86400000);
+  if (days === 0) return "Today";
+  if (days === 1) return "Tomorrow";
+  if (days === -1) return "Yesterday";
+  return days > 0 ? `In ${days} days` : `${-days} days ago`;
+}
+
+// "Wed, Dec 3 · 2:00 PM"
+function formatDateTime(date) {
+  const day = date.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+  const time = date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  return `${day} · ${time}`;
 }
 
 // ---------- Escaping ----------
