@@ -1,0 +1,106 @@
+/* =====================================================================
+   SHARED LAYOUT — used by every logged-in page through base.html
+   ---------------------------------------------------------------------
+   Before, each page repeated these rules in its own <style> block, so a
+   sidebar change meant editing 4 files. Now they live here once.
+   Page-specific styles stay in each template's {% block styles %}.
+   Load order: app.css -> page styles -> robot.css (the theme, wins ties).
+   ===================================================================== */
+
+/* ---- Base colors (robot.css replaces these with the robotic palette) ---- */
+:root {
+  --bg:#080a0f; --surface:#11151e; --ink:#edf0f7; --muted:#a0a9ba;
+  --line:#252c39; --navy:#07090e; --blue:#a1b5ee; --lavender:#20283a;
+  --green:#8bc49e; --green-bg:#203329; --amber:#dec18d; --amber-bg:#392f20;
+  --red:#dfa0a0; --red-bg:#382527; --action:#465f9d;
+  --banner-start:#0d111a; --banner-end:#1a2340;
+  color-scheme:dark;
+}
+:root[data-theme="light"] {
+  --bg:#f4f5f7; --surface:#fff; --ink:#1e1f24; --muted:#777b86;
+  --line:#e8e9ed; --navy:#202b4e; --blue:#5167a8; --lavender:#eef1fa;
+  --green:#4a8060; --green-bg:#edf6ef; --amber:#9b7440; --amber-bg:#fbf4e8;
+  --red:#a45d5d; --red-bg:#faeeee; --action:#202b4e;
+  --banner-start:#28365d; --banner-end:#6576a8;
+  color-scheme:light;
+}
+
+/* ---- Reset ---- */
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "DM Sans", sans-serif; color: var(--ink); background: var(--bg); }
+button, input, select, textarea { font: inherit; }
+button, a { cursor: pointer; }
+
+/* Hidden text for screen readers only (e.g. an icon button's name) */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---- Page frame: sidebar on the left, content on the right ---- */
+.shell { display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: 100vh; }
+
+aside { background: var(--navy); color: #fff; padding: 28px 18px 20px; display: flex; flex-direction: column;
+        position: sticky; top: 0; height: 100vh; } /* sticky: sidebar stays put while the page scrolls */
+.brand { display: flex; align-items: center; gap: 11px; padding: 0 10px 28px; color: #fff; text-decoration: none;
+         font-family: "Manrope"; font-weight: 800; font-size: 17px; }
+.brand-mark { width: 34px; height: 34px; flex: none; border: 1px solid rgba(255,255,255,.28); border-radius: 9px; }
+
+nav { display: grid; gap: 5px; }
+/* .nav-item is used on links AND buttons (theme, log out), so reset button looks too */
+.nav-item { border: 0; width: 100%; color: #bbc1d3; background: transparent; border-radius: 9px; padding: 11px 12px;
+            display: flex; align-items: center; gap: 12px; text-align: left; text-decoration: none; font: inherit; }
+.nav-item.active { background: rgba(255,255,255,.11); color: #fff; }
+.nav-item svg { width: 18px; height: 18px; flex: none; }
+.theme-icon { display: grid; place-items: center; }
+.nav-form { margin: 0; padding: 0; }  /* the log out <form> wrapper */
+.nav-divider { height: 1px; background: rgba(255,255,255,.1); margin: 8px 4px; }
+
+/* Profile card at the bottom of the sidebar */
+.profile { margin-top: auto; border-top: 1px solid rgba(255,255,255,.1); padding: 18px 8px 0; }
+.profile-link { color: #fff; text-decoration: none; display: flex; align-items: center; gap: 10px; min-width: 0; }
+.side-avatar { width: 36px; height: 36px; flex: none; border-radius: 50%; background: #dce2f2; color: var(--navy);
+               display: grid; place-items: center; font-weight: 700; object-fit: cover; }
+.profile-meta { min-width: 0; }
+.profile-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.profile-role { font-size: 11px; color: #adb4c7; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---- Main content area ---- */
+main { min-width: 0; width: min(1480px, 100%); margin: 0 auto; padding: 32px 38px 48px; }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 26px; }
+h1 { font-family: "Manrope"; font-size: 29px; letter-spacing: -1px; margin: 0; }
+.top-actions { display: flex; align-items: center; gap: 10px; }
+.icon-btn { position: relative; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 9px;
+            border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+.icon-btn svg { width: 17px; height: 17px; }
+
+/* Small toast message that slides up at the bottom ("Application saved") */
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
+         background: var(--surface); color: var(--ink); border: 1px solid var(--line); padding: 11px 16px;
+         font-size: 13px; z-index: 50; transition: opacity .2s, transform .2s; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.toast { display: flex; align-items: center; gap: 14px; }
+.toast-action { border: 0; background: transparent; color: var(--blue); font: inherit; font-weight: 700;
+                text-transform: uppercase; letter-spacing: .06em; padding: 2px 4px; }
+
+/* ---- Smaller screens ----
+   Under 900px: the sidebar shrinks to icons only.
+   Under 620px: it becomes a bar along the bottom of the screen, like a phone app. */
+@media (max-width: 900px) {
+  .shell { grid-template-columns: 76px minmax(0, 1fr); }
+  aside { padding-inline: 12px; }
+  /* hide the text labels, but not the theme button's icon (it's also a <span>) */
+  .brand span, .nav-item span:not(.theme-icon), .profile-meta { display: none; }
+  .brand, .nav-item, .profile-link { justify-content: center; }
+  .brand { padding-inline: 0; }
+  main { padding: 26px 20px; }
+}
+@media (max-width: 620px) {
+  .shell { display: block; }
+  aside { position: fixed; z-index: 20; top: auto; bottom: 0; width: 100%; height: 64px; padding: 8px 10px; flex-direction: row; }
+  .brand, .profile, .nav-divider { display: none; }
+  /* one equal column per button, however many there are */
+  nav { width: 100%; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; }
+  .nav-item { height: 48px; padding: 0 2px; justify-content: center; }
+  main { padding: 22px 14px 88px; }   /* bottom padding so the bar doesn't cover content */
+  .topbar { flex-wrap: wrap; }
+  h1 { font-size: 23px; }
+  .toast { bottom: 80px; }
+}

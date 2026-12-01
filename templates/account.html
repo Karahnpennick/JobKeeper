@@ -1,29 +1,10 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Account - Job Keeper</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
-  <style>
-    :root { --bg:#080a0f; --surface:#11151e; --ink:#edf0f7; --muted:#a0a9ba; --line:#252c39; --navy:#07090e; --lavender:#20283a; --action:#465f9d; --banner-start:#0d111a; --banner-end:#1a2340; color-scheme:dark; }
-    :root[data-theme="light"] { --bg:#f4f5f7; --surface:#fff; --ink:#1e1f24; --muted:#777b86; --line:#e8e9ed; --navy:#202b4e; --lavender:#eef1fa; --action:#202b4e; --banner-start:#28365d; --banner-end:#6576a8; color-scheme:light; }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:"DM Sans",sans-serif; background:var(--bg); color:var(--ink); }
-    .shell { display:grid; grid-template-columns:220px minmax(0,1fr); min-height:100vh; }
-    aside { background:var(--navy); color:#fff; padding:28px 18px; }
-    .brand { display:flex; align-items:center; gap:11px; color:#fff; text-decoration:none; font-family:"Manrope"; font-weight:800; }
-    .brand-mark { width:34px; height:34px; border:1px solid rgba(255,255,255,.28); border-radius:9px; display:grid; place-items:center; }
-    nav { display:grid; gap:5px; margin-top:28px; }
-    .nav-item { color:#bbc1d3; text-decoration:none; border-radius:9px; padding:11px 12px; display:flex; align-items:center; gap:12px; }
-    .nav-item.active { background:rgba(255,255,255,.11); color:#fff; }
-    .nav-item svg { width:18px; }
-    main { width:min(980px,100%); margin:0 auto; padding:32px 38px 48px; }
+{% extends "base.html" %}
+{% block title %}Account settings{% endblock %}
+
+{% block styles %}
+<style>
+    main { width:min(980px,100%); }
     .topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; }
-    h1 { font-family:"Manrope"; font-size:29px; margin:0; }
-    .back { color:var(--muted); text-decoration:none; border:1px solid var(--line); background:var(--surface); height:40px; border-radius:9px; padding:0 13px; display:flex; align-items:center; gap:8px; }
     .card { background:var(--surface); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
     .profile-banner { height:108px; background:linear-gradient(135deg,var(--banner-start),var(--banner-end)); }
     .profile-head { display:flex; align-items:flex-end; gap:16px; padding:0 24px 20px; }
@@ -31,7 +12,7 @@
     .profile-title { padding-bottom:2px; }
     .profile-title h2 { margin:0 0 3px; font-family:"Manrope"; }
     .profile-title p { margin:0; color:var(--muted); font-size:13px; }
-    form { padding:22px 24px 26px; }
+    .card form { padding:22px 24px 26px; }
     .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
     label { display:grid; gap:7px; color:var(--muted); font-size:12px; font-weight:700; }
     label.full { grid-column:1/-1; }
@@ -40,63 +21,46 @@
     input:focus { border-color:#8795be; box-shadow:0 0 0 3px var(--lavender); }
     .section-title { grid-column:1/-1; margin:8px 0 0; padding-top:18px; border-top:1px solid var(--line); font-family:"Manrope"; font-size:15px; }
     .message, .error { margin:16px 24px 0; border-radius:8px; padding:10px 12px; font-size:13px; }
-    .message { background:#edf6ef; color:#4a8060; }
-    .error { background:#faeeee; color:#a45d5d; }
+    .message { background:var(--green-bg); color:var(--green); }
+    .error { background:var(--red-bg); color:var(--red); }
     .actions { display:flex; justify-content:flex-end; margin-top:20px; }
     .save { height:42px; border:0; border-radius:9px; background:var(--action); color:#fff; padding:0 16px; font-weight:700; }
-    @media (max-width:760px) { .shell { display:block; } aside { display:none; } main { padding:22px 14px 84px; } .form-grid { grid-template-columns:1fr; } label.full,.section-title { grid-column:auto; } }
-  </style>
-</head>
-<body>
-  <div class="shell">
-    <aside>
-      <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span><span>Job Keeper</span></a>
-      <nav>
-        <a class="nav-item" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Overview</a>
-        <a class="nav-item" href="/?view=applications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Applications</a>
-        <a class="nav-item" href="/?view=interviews"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 21s7-4 7-11V5l-7-2-7 2v5c0 7 7 11 7 11Z"/><path d="M9 12l2 2 4-4"/></svg>Interviews</a>
-        <a class="nav-item" href="/jobs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5M8 10h6M11 7v6"/></svg>Find jobs</a>
-        <a class="nav-item" href="/resume"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg>Resume</a>
-        <a class="nav-item active" href="/account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Account</a>
-      </nav>
-    </aside>
-    <main>
-      <header class="topbar"><h1>Account settings</h1><a class="back" href="/">&#8592; Back to tracker</a></header>
-      <section class="card">
-        <div class="profile-banner"></div>
-        {% if message %}<div class="message">{{ message }}</div>{% endif %}
-        {% if error %}<div class="error">{{ error }}</div>{% endif %}
-        <div class="profile-head">
-          {% if user.profile_picture %}
-            <img class="avatar" src="{{ url_for('static', filename='avatars/' ~ user.profile_picture) }}" alt="{{ user.name }}">
-          {% else %}
-            <div class="avatar">{{ user.name.split()[0][0] }}{{ user.name.split()[-1][0] if user.name.split()|length > 1 else "" }}</div>
-          {% endif %}
-          <div class="profile-title"><h2>{{ user.name }}</h2><p>{{ user.headline or "Job seeker" }}</p></div>
-        </div>
-        <form method="post" enctype="multipart/form-data">
-          <div class="form-grid">
-            <label class="full">Profile picture<input name="profile_picture" type="file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"></label>
-            <h3 class="section-title">Personal information</h3>
-            <label>Full name<input name="name" value="{{ user.name }}" required></label>
-            <label>Email address<input name="email" type="email" value="{{ user.email }}" required></label>
-            <label>Phone number<input name="phone" type="tel" value="{{ user.phone or '' }}" placeholder="+1 555 123 4567"></label>
-            <label>Location<input name="location" value="{{ user.location or '' }}" placeholder="City, State"></label>
-            <label class="full">Professional headline<input name="headline" value="{{ user.headline or '' }}" placeholder="Product Designer | Open to work"></label>
-            <h3 class="section-title">Professional links</h3>
-            <label>Website<input name="website" type="url" value="{{ user.website or '' }}" placeholder="https://yourportfolio.com"></label>
-            <label>LinkedIn<input name="linkedin" type="url" value="{{ user.linkedin or '' }}" placeholder="https://linkedin.com/in/you"></label>
-            <h3 class="section-title">Security</h3>
-            <label class="full">New password<input name="new_password" type="password" minlength="8" placeholder="Leave blank to keep the current password"></label>
-          </div>
-          <div class="actions"><button class="save" type="submit">Save changes</button></div>
-        </form>
-      </section>
-    </main>
-  </div>
-  <script>
-    const savedTheme = localStorage.getItem("jobKeeperTheme") || "dark";
-    document.documentElement.dataset.theme = savedTheme;
-  </script>
-</body>
-</html>
+    @media (max-width:760px) { .form-grid { grid-template-columns:1fr; } label.full,.section-title { grid-column:auto; } }
+</style>
+{% endblock %}
+
+{% block content %}
+  <header class="topbar"><h1>Account settings</h1></header>
+  <section class="card">
+    <div class="profile-banner"></div>
+    {% if message %}<div class="message">{{ message }}</div>{% endif %}
+    {% if error %}<div class="error">{{ error }}</div>{% endif %}
+    <div class="profile-head">
+      {% if user.profile_picture %}
+        <img class="avatar" src="{{ url_for('static', filename='avatars/' ~ user.profile_picture) }}" alt="{{ user.name }}">
+      {% else %}
+        <div class="avatar">{{ user.name.split()[0][0] }}{{ user.name.split()[-1][0] if user.name.split()|length > 1 else "" }}</div>
+      {% endif %}
+      <div class="profile-title"><h2>{{ user.name }}</h2><p>{{ user.headline or "Job seeker" }}</p></div>
+    </div>
+    <form method="post" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-grid">
+        <label class="full">Profile picture<input name="profile_picture" type="file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"></label>
+        <h3 class="section-title">Personal information</h3>
+        <label>Full name<input name="name" value="{{ user.name }}" required></label>
+        <label>Email address<input name="email" type="email" value="{{ user.email }}" required></label>
+        <label>Phone number<input name="phone" type="tel" value="{{ user.phone or '' }}" placeholder="+1 555 123 4567"></label>
+        <label>Location<input name="location" value="{{ user.location or '' }}" placeholder="City, State"></label>
+        <label class="full">Professional headline<input name="headline" value="{{ user.headline or '' }}" placeholder="Product Designer | Open to work"></label>
+        <h3 class="section-title">Professional links</h3>
+        <label>Website<input name="website" type="url" value="{{ user.website or '' }}" placeholder="https://yourportfolio.com"></label>
+        <label>LinkedIn<input name="linkedin" type="url" value="{{ user.linkedin or '' }}" placeholder="https://linkedin.com/in/you"></label>
+        <h3 class="section-title">Security</h3>
+        <label class="full">New password<input name="new_password" type="password" minlength="8" placeholder="Leave blank to keep the current password"></label>
+      </div>
+      <div class="actions"><button class="save" type="submit">Save changes</button></div>
+    </form>
+  </section>
+{% endblock %}
+

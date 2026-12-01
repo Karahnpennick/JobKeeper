@@ -1,30 +1,10 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Resume builder - Job Keeper</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
-  <style>
-    :root { --bg:#080a0f; --surface:#11151e; --ink:#edf0f7; --muted:#a0a9ba; --line:#252c39; --navy:#07090e; --blue:#a1b5ee; --lavender:#20283a; --action:#465f9d; color-scheme:dark; }
-    :root[data-theme="light"] { --bg:#f4f5f7; --surface:#fff; --ink:#1e1f24; --muted:#777b86; --line:#e8e9ed; --navy:#202b4e; --blue:#5167a8; --lavender:#eef1fa; --action:#202b4e; color-scheme:light; }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:"DM Sans",sans-serif; color:var(--ink); background:var(--bg); }
-    button,input,textarea { font:inherit; }
-    button,a { cursor:pointer; }
-    .shell { display:grid; grid-template-columns:220px minmax(0,1fr); min-height:100vh; }
-    aside { background:var(--navy); color:#fff; padding:28px 18px 20px; }
-    .brand { display:flex; align-items:center; gap:11px; padding:0 10px 28px; color:#fff; text-decoration:none; font-family:"Manrope"; font-weight:800; font-size:17px; }
-    .brand-mark { width:34px; height:34px; border:1px solid rgba(255,255,255,.28); border-radius:9px; display:grid; place-items:center; }
-    nav { display:grid; gap:5px; }
-    .nav-item { color:#bbc1d3; text-decoration:none; border-radius:9px; padding:11px 12px; display:flex; align-items:center; gap:12px; }
-    .nav-item.active { background:rgba(255,255,255,.11); color:#fff; }
-    .nav-item svg { width:18px; height:18px; }
-    main { min-width:0; width:min(1500px,100%); margin:0 auto; padding:32px 36px 56px; }
+{% extends "base.html" %}
+{% block title %}Resume builder{% endblock %}
+
+{% block styles %}
+<style>
+    main { width:min(1500px,100%); }
     .topbar { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:22px; }
-    h1 { font-family:"Manrope"; font-size:28px; letter-spacing:-.7px; margin:0; }
     .top-actions { display:flex; align-items:center; gap:9px; }
     .save-button,.print-button { height:40px; border:0; border-radius:8px; padding:0 14px; font-weight:700; }
     .save-button { background:var(--action); color:#fff; }
@@ -60,80 +40,59 @@
     .resume-item h4 { font-size:13px; margin:0; color:#edf0f7; }
     .resume-item .item-meta { color:#a0a9ba; font-size:11px; margin:3px 0; }
     .skills-list { color:#d1d6e0; font-size:12px; line-height:1.8; }
-    :root[data-theme="light"] .resume-name { color:#202b4e; }
-    :root[data-theme="light"] .resume-headline { color:#5167a8; }
-    :root[data-theme="light"] .resume-contact,
-    :root[data-theme="light"] .resume-item .item-meta { color:#687080; }
-    :root[data-theme="light"] .resume-section h3 { color:#202b4e; border-color:#dfe3ed; }
-    :root[data-theme="light"] .resume-section p,
-    :root[data-theme="light"] .resume-item h4,
-    :root[data-theme="light"] .skills-list { color:#343943; }
-    @media(max-width:1050px) { .shell { grid-template-columns:76px minmax(0,1fr); } aside { padding:24px 12px; } .brand span,.nav-item span { display:none; } .brand { justify-content:center; padding-inline:0; } .nav-item { justify-content:center; } main { padding:25px 20px; } .layout { grid-template-columns:1fr; } .preview { min-height:500px; } }
+    @media(max-width:1050px) { .layout { grid-template-columns:1fr; } .preview { min-height:500px; } }
+    @media(max-width:620px) { .topbar { align-items:flex-start; } .top-actions { flex-direction:column; align-items:stretch; } .save-button,.print-button { height:34px; padding:0 8px; font-size:11px; } .editor { padding:15px; } .preview { padding:25px; } }
     @media(max-width:620px) { .shell { display:block; } aside { position:fixed; z-index:5; bottom:0; width:100%; height:64px; padding:8px 10px; } nav { grid-template-columns:repeat(6,1fr); } .nav-item { padding:8px 3px; } main { padding:20px 13px 84px; } .topbar { align-items:flex-start; } h1 { font-size:23px; } .top-actions { flex-direction:column; align-items:stretch; } .save-button,.print-button { height:34px; padding:0 8px; font-size:11px; } .editor { padding:15px; } .preview { padding:25px; } }
     @media print {
-      body { background:#fff; color:#222; }
       aside,.topbar,.editor { display:none !important; }
-      .shell,.layout { display:block; min-height:0; }
-      main { width:100%; padding:0; margin:0; }
+    main { width:min(1500px,100%); }
       .preview { display:block; border:0; border-radius:0; box-shadow:none; padding:0; min-height:0; background:#fff; color:#222; }
       .resume-name,.resume-section h3,.resume-item h4 { color:#202b4e !important; }
       .resume-headline { color:#5167a8 !important; }
       .resume-contact,.resume-section p,.resume-item .item-meta,.skills-list { color:#343943 !important; }
       .resume-section h3 { border-color:#dfe3ed !important; }
     }
-  </style>
-</head>
-<body>
-  <div class="shell">
-    <aside>
-      <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span><span>Job Keeper</span></a>
-      <nav>
-        <a class="nav-item" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Overview</span></a>
-        <a class="nav-item" href="/?view=applications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg><span>Applications</span></a>
-        <a class="nav-item" href="/?view=interviews"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 21s7-4 7-11V5l-7-2-7 2v5c0 7 7 11 7 11Z"/><path d="M9 12l2 2 4-4"/></svg><span>Interviews</span></a>
-        <a class="nav-item" href="/jobs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5M8 10h6M11 7v6"/></svg><span>Find jobs</span></a>
-        <a class="nav-item active" href="/resume"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg><span>Resume</span></a>
-        <a class="nav-item" href="/account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Account</span></a>
-      </nav>
-    </aside>
-    <main>
-      <header class="topbar">
-        <h1>Resume builder</h1>
-        <div class="top-actions">
-          <button class="print-button" id="printResume" type="button">Download PDF</button>
-          <button class="save-button" id="saveResume" type="button">Save resume</button>
-        </div>
-      </header>
-      <div class="layout">
-        <section class="editor" id="resumeEditor">
-          <h2 class="panel-title">Your information</h2>
-          <p class="save-status">Name, email, and phone come from your Account settings.</p>
-          <div class="two-col">
-            <label>Professional headline<input id="headline" value="{{ resume_data.headline }}" placeholder="e.g. Product Designer"></label>
-            <label>Location<input id="location" value="{{ resume_data.location }}" placeholder="City, State"></label>
-          </div>
-          <div class="section">
-            <label>Professional summary<textarea id="summary" maxlength="3000" placeholder="A short introduction about your experience and strengths">{{ resume_data.summary }}</textarea></label>
-          </div>
-          <div class="section">
-            <div class="section-heading"><h3>Work experience</h3><button class="add-entry" type="button" data-add="experience">+ Add experience</button></div>
-            <div id="experienceEntries"></div>
-          </div>
-          <div class="section">
-            <div class="section-heading"><h3>Education</h3><button class="add-entry" type="button" data-add="education">+ Add education</button></div>
-            <div id="educationEntries"></div>
-          </div>
-          <div class="section">
-            <label>Skills<textarea id="skills" maxlength="2000" placeholder="Add skills separated by commas">{{ resume_data.skills }}</textarea></label>
-          </div>
-          <p class="save-status" id="saveStatus" role="status">{{ "Resume saved to your account." if resume_saved else "Save your resume to keep it in your account." }}</p>
-        </section>
-        <article class="preview" id="printPreview"></article>
+</style>
+{% endblock %}
+
+{% block content %}
+  <header class="topbar">
+    <h1>Resume builder</h1>
+    <div class="top-actions">
+      <button class="print-button" id="printResume" type="button">Download PDF</button>
+      <button class="save-button" id="saveResume" type="button">Save resume</button>
+    </div>
+  </header>
+  <div class="layout">
+    <section class="editor" id="resumeEditor">
+      <h2 class="panel-title">Your information</h2>
+      <p class="save-status">Name, email, and phone come from your Account settings.</p>
+      <div class="two-col">
+        <label>Professional headline<input id="headline" value="{{ resume_data.headline }}" placeholder="e.g. Product Designer"></label>
+        <label>Location<input id="location" value="{{ resume_data.location }}" placeholder="City, State"></label>
       </div>
-    </main>
+      <div class="section">
+        <label>Professional summary<textarea id="summary" maxlength="3000" placeholder="A short introduction about your experience and strengths">{{ resume_data.summary }}</textarea></label>
+      </div>
+      <div class="section">
+        <div class="section-heading"><h3>Work experience</h3><button class="add-entry" type="button" data-add="experience">+ Add experience</button></div>
+        <div id="experienceEntries"></div>
+      </div>
+      <div class="section">
+        <div class="section-heading"><h3>Education</h3><button class="add-entry" type="button" data-add="education">+ Add education</button></div>
+        <div id="educationEntries"></div>
+      </div>
+      <div class="section">
+        <label>Skills<textarea id="skills" maxlength="2000" placeholder="Add skills separated by commas">{{ resume_data.skills }}</textarea></label>
+      </div>
+      <p class="save-status" id="saveStatus" role="status">{{ "Resume saved to your account." if resume_saved else "Save your resume to keep it in your account." }}</p>
+    </section>
+    <article class="preview" id="printPreview"></article>
   </div>
-  <script>
-    document.documentElement.dataset.theme = localStorage.getItem("jobKeeperTheme") || "dark";
+{% endblock %}
+
+{% block scripts %}
+<script>
     const personal = {{ personal_data|tojson }};
     const resumeData = {{ resume_data|tojson }};
     const experienceRoot = document.getElementById("experienceEntries");
@@ -271,27 +230,21 @@
       const button = event.currentTarget;
       button.disabled = true;
       button.textContent = "Saving…";
-      try {
-        const response = await fetch("/api/resume", {
-          method:"PUT",
-          headers:{"Content-Type":"application/json"},
-          body:JSON.stringify(getResumeData())
-        });
-        const result = await response.json();
-        if (!response.ok) throw new Error(result.error || "Could not save your resume.");
+      // api() (from static/app.js) adds the CSRF token and JSON headers
+      const result = await api("/api/resume", { method: "PUT", body: getResumeData() });
+      if (result.ok) {
         hasUnsavedChanges = false;
         document.getElementById("saveStatus").textContent = "Saved to your account.";
-      } catch (error) {
-        document.getElementById("saveStatus").textContent = error.message || "Could not save your resume.";
-      } finally {
-        button.disabled = false;
-        button.textContent = "Save resume";
+        toast("Resume saved");
+      } else {
+        document.getElementById("saveStatus").textContent = result.data.error || "Could not save your resume.";
       }
+      button.disabled = false;
+      button.textContent = "Save resume";
     });
     document.getElementById("printResume").addEventListener("click", () => window.print());
     window.addEventListener("beforeunload", event => {
       if (hasUnsavedChanges) event.preventDefault();
     });
-  </script>
-</body>
-</html>
+</script>
+{% endblock %}
